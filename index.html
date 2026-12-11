@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="GAMING — трекер игр, программ и музыки">
+<title>GAMING</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: #111; color: #e6e6e6; line-height: 1.5; font-size: 15px;
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  ul { list-style: none; }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+  /* ===== ШАПКА ===== */
+  header { border-bottom: 1px solid #1e1e1e; padding: 16px 0; position: sticky; top: 0; background: #111; z-index: 50; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo {
+    font-size: 20px; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    flex-shrink: 0;
+  }
+  .logo::before {
+    content: '◆'; display: inline-block; font-size: 14px;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; color: #aaa;
+    padding: 6px 12px; background: #1a1a1a; border-radius: 8px;
+    max-width: 200px; min-width: 0;
+  }
+  .user-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #333; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .user-avatar.admin { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .user-avatar.mod { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6e6e6; font-weight: 500; }
+
+  /* ===== ПОИСК В ШАПКЕ ===== */
+  .header-search {
+    position: relative;
+    flex: 1 1 180px;
+    max-width: 320px;
+    min-width: 140px;
+    display: flex;
+    align-items: center;
+  }
+  .header-search input {
+    width: 100%;
+    padding: 8px 34px 8px 12px;
+    background: #1a1a1a;
+    border: 1px solid #262626;
+    border-radius: 8px;
+    color: #e6e6e6;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s, background .15s;
+  }
+  .header-search input:focus { border-color: #404040; background: #1e1e1e; }
+  .header-search input::placeholder { color: #555; }
+  .header-search-icon {
+    position: absolute;
+    right: 11px;
+    color: #555;
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 16px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: opacity .15s, background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: #fff; color: #111; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-ghost { background: transparent; color: #aaa; border: 1px solid #262626; }
+  .btn-ghost:hover { border-color: #404040; color: #e6e6e6; }
+  .btn-admin { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+  .btn-admin:hover { background: rgba(245,158,11,0.25); }
+  .btn-mod { background: rgba(59,130,246,0.15); color: #3b82f6; border: 1px solid rgba(59,130,246,0.3); }
+  .btn-mod:hover { background: rgba(59,130,246,0.25); }
+
+  /* ===== ВВОДНЫЙ БЛОК ===== */
+  .intro { padding: 56px 0 24px; }
+  .intro h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 12px; color: #fff; }
+  .intro p { color: #888; font-size: 16px; max-width: 520px; }
+
+  /* ===== НОВОСТИ ===== */
+  .news-section { margin: 0 0 24px; padding: 18px 20px; background: #141414; border: 1px solid #1e1e1e; border-radius: 12px; }
+  .news-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+  .news-title { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+  .news-title::before { content: '📢'; font-size: 16px; }
+  .news-toggle { background: transparent; border: none; color: #666; font-size: 13px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: color .15s; }
+  .news-toggle:hover { color: #ccc; }
+  .news-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 260px; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  .news-list::-webkit-scrollbar { width: 6px; }
+  .news-list::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+  .news-list.collapsed { max-height: 68px; overflow: hidden; }
+  .news-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 12px; background: #0d0d0d;
+    border: 1px solid #1a1a1a; border-radius: 8px;
+    transition: border-color .15s;
+  }
+  .news-item:hover { border-color: #2a2a2a; }
+  .news-icon {
+    width: 26px; height: 26px; border-radius: 6px; background: #1e1e1e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+  .news-body { flex: 1; min-width: 0; }
+  .news-text { color: #d4d4d4; font-size: 13px; line-height: 1.4; word-wrap: break-word; overflow-wrap: break-word; }
+  .news-text strong { color: #fff; font-weight: 600; }
+  .news-meta { font-size: 11px; color: #555; margin-top: 2px; }
+  .news-empty { padding: 20px; text-align: center; color: #555; font-size: 13px; }
+
+  /* ===== ПОИСК ===== */
+  .search-wrap { padding: 8px 0 20px; }
+  .search { position: relative; display: flex; align-items: center; }
+  .search input {
+    width: 100%; padding: 14px 48px 14px 18px;
+    background: #171717; border: 1px solid #262626; border-radius: 10px;
+    color: #e6e6e6; font-size: 15px; outline: none; transition: border-color .15s;
+  }
+  .search input:focus { border-color: #404040; }
+  .search input::placeholder { color: #555; }
+  .search-icon { position: absolute; right: 16px; color: #555; pointer-events: none; font-size: 16px; }
+
+  /* ===== КАТЕГОРИИ ===== */
+  .cat-block { padding: 0 0 20px; border-bottom: 1px solid #1e1e1e; }
+  .categories { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .categories::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; background: transparent; border: none;
+    color: #888; font-size: 14px; cursor: pointer; border-radius: 8px;
+    white-space: nowrap; transition: color .15s, background .15s;
+  }
+  .cat-btn:hover { color: #e6e6e6; }
+  .cat-btn.active { color: #fff; background: #1e1e1e; }
+  .cat-btn .cat-icon { font-size: 16px; opacity: 0.9; }
+  .cat-btn .count { color: #555; font-size: 12px; }
+  .cat-btn.active .count { color: #888; }
+
+  /* ===== СПИСОК ===== */
+  .list-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 0 16px; font-size: 13px; color: #666;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .sort-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sort-buttons button { background: none; border: none; color: #666; font-size: 13px; cursor: pointer; padding: 0; transition: color .15s; }
+  .sort-buttons button:hover { color: #ccc; }
+  .sort-buttons button.active { color: #fff; }
+
+  .torrent-list {
+    display: flex; flex-direction: column; gap: 1px;
+    background: #1e1e1e; border-radius: 10px; overflow: hidden; margin-bottom: 60px;
+  }
+  .torrent-list:empty { display: none; }
+  .torrent-item {
+    display: grid; grid-template-columns: 60px 1fr auto;
+    gap: 16px; align-items: center; padding: 14px 18px;
+    background: #141414; transition: background .15s; position: relative; cursor: pointer;
+  }
+  .torrent-item:hover { background: #1a1a1a; }
+  .torrent-icon {
+    width: 60px; height: 60px; border-radius: 8px; background: #1e1e1e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0; overflow: hidden;
+  }
+  .torrent-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .torrent-body { min-width: 0; }
+  .torrent-title {
+    color: #e6e6e6; font-size: 15px; font-weight: 500; margin-bottom: 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .torrent-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #666; }
+  .torrent-meta span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 3px; height: 3px; border-radius: 50%; background: #333; }
+  .author { color: #888; }
+  .author::before { content: '@'; opacity: 0.6; }
+  .rating-badge { color: #fbbf24; font-weight: 600; }
+  .rating-badge::before { content: '★ '; }
+  .rating-badge.empty { color: #555; font-weight: 400; }
+  .comments-count { color: #888; }
+  .comments-count::before { content: '💬 '; font-size: 11px; }
+  .has-file { color: #3fb950; }
+  .has-file::before { content: '📎 '; font-size: 11px; }
+  .shots-count { color: #8b5cf6; }
+  .shots-count::before { content: '🖼 '; font-size: 11px; }
+
+  .torrent-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; color: #666; flex-shrink: 0; }
+  .torrent-size { color: #888; }
+  .torrent-date { color: #555; font-size: 12px; }
+
+  .item-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .torrent-item:hover .item-actions { opacity: 1; }
+  .icon-btn {
+    width: 26px; height: 26px; background: #1e1e1e;
+    border: 1px solid #262626; color: #888;
+    cursor: pointer; border-radius: 5px; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1; transition: all .15s;
+  }
+  .icon-btn:hover { color: #fff; border-color: #404040; }
+  .icon-btn.del:hover { color: #f87171; border-color: #f87171; }
+
+  .empty {
+    text-align: center; padding: 80px 24px 100px;
+    margin-bottom: 60px; border: 1px dashed #262626; border-radius: 14px;
+  }
+  .empty-icon { font-size: 42px; color: #333; margin-bottom: 16px; }
+  .empty h2 { font-size: 18px; font-weight: 600; color: #e6e6e6; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .empty p { color: #666; font-size: 14px; max-width: 340px; margin: 0 auto 24px; }
+
+  footer { border-top: 1px solid #1e1e1e; padding: 32px 0; color: #555; font-size: 13px; }
+  .footer-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a:hover { color: #ccc; }
+
+  /* ===== МОДАЛКИ ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 100;
+    padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; }
+  .modal {
+    background: #171717; border: 1px solid #262626; border-radius: 14px;
+    width: 100%; max-width: 480px; padding: 28px; position: relative;
+    animation: modalIn .2s ease;
+  }
+  .modal.modal-wide { max-width: 720px; }
+  .modal.modal-torrent { max-width: 700px; }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .modal h2 { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 6px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .modal .sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; background: transparent;
+    border: none; color: #666; font-size: 22px; cursor: pointer;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; line-height: 1;
+    z-index: 2;
+  }
+  .modal-close:hover { color: #fff; background: #262626; }
+
+  .admin-icon { color: #f59e0b; font-size: 22px; }
+  .mod-icon { color: #3b82f6; font-size: 22px; }
+
+  .auth-tabs, .admin-tabs {
+    display: flex; gap: 4px; padding: 4px;
+    background: #111; border-radius: 8px; margin-bottom: 20px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .auth-tabs::-webkit-scrollbar, .admin-tabs::-webkit-scrollbar { display: none; }
+  .auth-tabs button, .admin-tabs button {
+    flex: 1; padding: 8px 12px; background: transparent; border: none;
+    color: #666; font-size: 14px; cursor: pointer; border-radius: 6px;
+    transition: all .15s; font-weight: 500; white-space: nowrap; min-width: 80px;
+  }
+  .auth-tabs button:hover, .admin-tabs button:hover { color: #ccc; }
+  .auth-tabs button.active, .admin-tabs button.active { color: #fff; background: #262626; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; font-weight: 500; }
+  .form-group label .req { color: #f87171; margin-left: 2px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 14px;
+    background: #111; border: 1px solid #262626; border-radius: 8px;
+    color: #e6e6e6; font-size: 15px; outline: none;
+    transition: border-color .15s; font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #404040; }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: #444; }
+  .form-group select { cursor: pointer; }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .form-group textarea.tall { min-height: 140px; }
+  .form-hint { font-size: 12px; color: #555; margin-top: 4px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #262626; }
+  .btn-cancel { flex: 1; padding: 11px; background: transparent; border: 1px solid #262626; color: #aaa; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all .15s; }
+  .btn-cancel:hover { border-color: #404040; color: #e6e6e6; }
+  .btn-submit { flex: 2; padding: 11px; background: #fff; color: #111; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: opacity .15s; }
+  .btn-submit:hover { opacity: 0.85; }
+
+  .form-error { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+  /* Капча */
+  .captcha-box {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #1a1a2e, #1e1e2e);
+    border: 1px solid #262626; border-radius: 8px;
+    margin-bottom: 10px;
+    font-family: 'Courier New', monospace;
+  }
+  .captcha-question {
+    flex: 1;
+    font-size: 18px; font-weight: 700;
+    color: #8b5cf6;
+    letter-spacing: 0.05em;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .captcha-refresh {
+    background: #262626; border: 1px solid #333; color: #aaa;
+    width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .captcha-refresh:hover { color: #fff; background: #333; }
+  .captcha-row { display: flex; gap: 8px; align-items: center; }
+  .captcha-row input { flex: 1; }
+
+  /* ===== СКРИНШОТЫ В ФОРМЕ ===== */
+  .screenshot-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .screenshot-row input {
+    flex: 1; padding: 10px 14px; min-width: 0;
+    background: #111; border: 1px solid #262626; border-radius: 8px;
+    color: #e6e6e6; font-size: 15px; outline: none;
+    transition: border-color .15s; font-family: inherit;
+  }
+  .screenshot-row input:focus { border-color: #404040; }
+  .screenshot-row input::placeholder { color: #444; }
+  .screenshot-remove {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: transparent; border: 1px solid #262626; color: #f87171;
+    border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .screenshot-remove:hover { border-color: #f87171; background: rgba(248,113,113,0.1); }
+  .add-screenshot-btn {
+    padding: 8px 14px; background: transparent;
+    border: 1px dashed #262626; color: #888;
+    border-radius: 8px; cursor: pointer; font-size: 13px;
+    transition: all .15s;
+  }
+  .add-screenshot-btn:hover { border-color: #404040; color: #e6e6e6; }
+
+  /* ===== ДЕТАЛИ ===== */
+  .torrent-details-head { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+  .torrent-details-poster {
+    width: 120px; height: 170px; border-radius: 10px; background: #1e1e1e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; flex-shrink: 0; overflow: hidden;
+  }
+  .torrent-details-poster img { width: 100%; height: 100%; object-fit: cover; }
+  .torrent-details-info { flex: 1; min-width: 0; }
+  .torrent-details-title {
+    font-size: 22px; font-weight: 700; color: #fff;
+    letter-spacing: -0.01em; word-wrap: break-word; overflow-wrap: break-word;
+    margin-bottom: 8px; line-height: 1.25;
+  }
+  .torrent-details-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #888; margin-bottom: 12px; }
+  .torrent-details-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Оценка */
+  .rating-block {
+    padding: 14px 16px;
+    background: #111;
+    border: 1px solid #262626;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .rating-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px;
+  }
+  .rating-avg {
+    font-size: 28px; font-weight: 800; color: #fbbf24;
+    letter-spacing: -0.02em; line-height: 1;
+  }
+  .rating-avg.empty { color: #444; font-size: 20px; }
+  .rating-avg span { font-size: 13px; color: #666; font-weight: 500; margin-left: 4px; }
+  .rating-count { font-size: 13px; color: #666; }
+  .rating-bar {
+    display: flex; gap: 3px; margin-bottom: 12px;
+  }
+  .rating-bar-seg {
+    flex: 1; height: 6px; border-radius: 2px; background: #262626;
+    transition: background .2s;
+  }
+  .rating-bar-seg.filled { background: #fbbf24; }
+
+  .rating-vote {
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .rating-vote button {
+    min-width: 30px; height: 30px;
+    padding: 0 6px;
+    background: #1e1e1e;
+    border: 1px solid #262626;
+    color: #aaa;
+    border-radius: 6px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rating-vote button:hover { color: #fbbf24; border-color: #fbbf24; }
+  .rating-vote button.active {
+    background: rgba(251,191,36,0.15);
+    color: #fbbf24;
+    border-color: rgba(251,191,36,0.5);
+  }
+  .rating-vote button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .rating-hint { font-size: 12px; color: #666; margin-top: 8px; }
+  .rating-hint a { color: #58a6ff; cursor: pointer; text-decoration: underline; }
+
+  .torrent-details-desc {
+    padding: 14px 16px; background: #111; border: 1px solid #262626; border-radius: 10px;
+    font-size: 14px; color: #c9c9c9; line-height: 1.6; margin-bottom: 16px;
+    word-wrap: break-word; overflow-wrap: break-word; white-space: pre-wrap;
+    max-height: 400px; overflow-y: auto;
+  }
+  .torrent-details-desc.empty-desc { color: #666; font-style: italic; }
+
+  /* Галерея скриншотов */
+  .screenshots-section { margin-bottom: 16px; }
+  .screenshots-title {
+    font-size: 15px; font-weight: 600; color: #fff;
+    display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
+  }
+  .screenshots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .screenshot-thumb {
+    aspect-ratio: 16/9; border-radius: 8px; overflow: hidden;
+    background: #1e1e1e; cursor: pointer;
+    border: 1px solid #262626;
+    transition: border-color .15s, transform .15s;
+  }
+  .screenshot-thumb:hover { border-color: #404040; transform: scale(1.02); }
+  .screenshot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Лайтбокс */
+  .lightbox {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.94); z-index: 200;
+    align-items: center; justify-content: center; padding: 40px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; border-radius: 8px;
+  }
+  .lightbox-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 40px; height: 40px; background: rgba(255,255,255,0.1);
+    border: none; color: #fff; font-size: 26px; cursor: pointer;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    line-height: 1; z-index: 2;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.25); }
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; background: rgba(255,255,255,0.1);
+    border: none; color: #fff; font-size: 24px; cursor: pointer;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.25); }
+  .lightbox-prev { left: 16px; }
+  .lightbox-next { right: 16px; }
+  .lightbox-counter {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    color: #ddd; font-size: 13px; background: rgba(0,0,0,0.6);
+    padding: 4px 14px; border-radius: 100px;
+  }
+
+  .torrent-details-actions { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .btn-torrent {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px; background: #fff; color: #111;
+    border-radius: 8px; font-weight: 600; font-size: 14px;
+    border: none; cursor: pointer; text-decoration: none; transition: opacity .15s;
+  }
+  .btn-torrent:hover { opacity: 0.85; }
+  .btn-torrent:disabled, .btn-torrent.disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+  /* Комментарии */
+  .comments-section { padding-top: 20px; border-top: 1px solid #262626; }
+  .comments-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .comments-title { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .comments-count-badge { padding: 1px 8px; background: #262626; border-radius: 100px; font-size: 12px; color: #aaa; font-weight: 500; }
+
+  .comments-list {
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;
+    max-height: 320px; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  .comments-list::-webkit-scrollbar { width: 6px; }
+  .comments-list::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  .comment {
+    display: flex; gap: 10px; padding: 10px 12px;
+    background: #111; border: 1px solid #262626; border-radius: 10px;
+    transition: border-color .15s;
+  }
+  .comment:hover { border-color: #333; }
+  .comment-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #333; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .comment-avatar.admin { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .comment-avatar.mod { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .comment-body { flex: 1; min-width: 0; }
+  .comment-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+  .comment-author { font-size: 13px; font-weight: 600; color: #58a6ff; display: inline-flex; align-items: center; gap: 4px; }
+  .comment-author.own { color: #fff; }
+  .comment-time { font-size: 11px; color: #555; flex-shrink: 0; }
+  .comment-text { font-size: 14px; color: #d4d4d4; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.4; white-space: pre-wrap; }
+  .comment-del {
+    width: 22px; height: 22px; background: transparent; border: none;
+    color: #444; cursor: pointer; border-radius: 4px;
+    font-size: 13px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; opacity: 0; transition: all .15s; line-height: 1;
+  }
+  .comment:hover .comment-del { opacity: 1; }
+  .comment-del:hover { color: #f87171; background: #262626; }
+
+  .comments-empty {
+    padding: 24px 16px; text-align: center; color: #555; font-size: 14px;
+    background: #111; border: 1px dashed #262626; border-radius: 10px; margin-bottom: 16px;
+  }
+  .comments-empty::before { content: '💬'; display: block; font-size: 22px; opacity: 0.4; margin-bottom: 6px; }
+
+  .comment-form { display: flex; gap: 8px; align-items: flex-start; }
+  .comment-form textarea {
+    flex: 1; min-height: 44px; max-height: 140px; padding: 11px 14px;
+    background: #111; border: 1px solid #262626; border-radius: 10px;
+    color: #e6e6e6; font-size: 14px; outline: none;
+    transition: border-color .15s; font-family: inherit; resize: vertical;
+  }
+  .comment-form textarea:focus { border-color: #404040; }
+  .comment-form textarea::placeholder { color: #555; }
+  .comment-form button {
+    padding: 11px 16px; background: #fff; color: #111;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-weight: 600; font-size: 14px; transition: opacity .15s;
+    flex-shrink: 0; height: 44px; align-self: flex-start;
+  }
+  .comment-form button:hover { opacity: 0.85; }
+
+  .comment-login-hint {
+    padding: 12px 16px; background: #111; border: 1px dashed #262626;
+    border-radius: 10px; text-align: center; font-size: 14px; color: #666;
+  }
+  .comment-login-hint a { color: #58a6ff; text-decoration: underline; cursor: pointer; }
+
+  /* ===== АДМИН/МОД ===== */
+  .admin-panel-body {
+    max-height: 60vh; overflow-y: auto; margin: 0 -28px; padding: 0 28px;
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  .admin-panel-body::-webkit-scrollbar { width: 6px; }
+  .admin-panel-body::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  .admin-list { display: flex; flex-direction: column; gap: 8px; }
+  .admin-item {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+    padding: 12px 14px; background: #111; border: 1px solid #262626;
+    border-radius: 10px; transition: border-color .15s;
+  }
+  .admin-item:hover { border-color: #333; }
+  .admin-item-info { min-width: 0; }
+  .admin-item-title {
+    font-size: 14px; font-weight: 600; color: #e6e6e6;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .admin-item-sub {
+    font-size: 12px; color: #666; margin-top: 2px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .admin-item-sub .sep { color: #333; }
+  .admin-item-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+
+  .admin-action-btn {
+    padding: 6px 12px; background: transparent;
+    border: 1px solid #262626; color: #aaa;
+    font-size: 12px; font-weight: 500; border-radius: 6px;
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .admin-action-btn:hover { border-color: #404040; color: #e6e6e6; }
+  .admin-action-btn.danger { color: #f87171; border-color: rgba(248,113,113,0.3); }
+  .admin-action-btn.danger:hover { background: rgba(248,113,113,0.1); border-color: #f87171; }
+  .admin-action-btn.warn { color: #f59e0b; border-color: rgba(245,158,11,0.3); }
+  .admin-action-btn.warn:hover { background: rgba(245,158,11,0.1); border-color: #f59e0b; }
+  .admin-action-btn.mod { color: #3b82f6; border-color: rgba(59,130,246,0.3); }
+  .admin-action-btn.mod:hover { background: rgba(59,130,246,0.1); border-color: #3b82f6; }
+  .admin-action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .admin-empty { text-align: center; padding: 40px 20px; color: #555; font-size: 14px; }
+
+  .role-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+  .role-badge.admin { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .role-badge.admin::before { content: '★'; font-size: 9px; }
+  .role-badge.mod { background: rgba(59,130,246,0.15); color: #3b82f6; }
+  .role-badge.mod::before { content: '🛡'; font-size: 9px; }
+
+  .chat-msg-admin {
+    display: flex; gap: 10px; padding: 10px 12px;
+    background: #111; border: 1px solid #262626; border-radius: 8px;
+    align-items: flex-start;
+  }
+  .chat-msg-admin-body { flex: 1; min-width: 0; }
+  .chat-msg-admin-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 2px; }
+  .chat-msg-admin-author { color: #58a6ff; font-weight: 600; }
+  .chat-msg-admin-time { color: #555; flex-shrink: 0; }
+  .chat-msg-admin-text { font-size: 13px; color: #d4d4d4; word-wrap: break-word; overflow-wrap: break-word; }
+  .chat-msg-admin-context {
+    font-size: 11px; color: #666; margin-top: 4px;
+    padding-top: 4px; border-top: 1px dashed #262626;
+  }
+
+  .news-admin-form {
+    padding: 14px; background: #111; border: 1px solid #262626;
+    border-radius: 10px; margin-bottom: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .news-admin-form textarea {
+    width: 100%; padding: 10px 14px; background: #0a0a0a;
+    border: 1px solid #262626; border-radius: 8px;
+    color: #e6e6e6; font-size: 14px; font-family: inherit;
+    outline: none; resize: vertical; min-height: 60px;
+    transition: border-color .15s;
+  }
+  .news-admin-form textarea:focus { border-color: #404040; }
+  .news-admin-form textarea::placeholder { color: #444; }
+  .news-admin-form .news-admin-row { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .stat-card { padding: 16px; background: #111; border: 1px solid #262626; border-radius: 10px; }
+  .stat-card-label { font-size: 12px; color: #666; margin-bottom: 4px; }
+  .stat-card-value { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+
+  /* ===== ЧАТ ===== */
+  .chat-fab {
+    position: fixed; bottom: 20px; right: 20px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: #fff; border: none; cursor: pointer;
+    z-index: 84; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 24px rgba(139,92,246,0.5);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .chat-fab:hover { transform: scale(1.06); box-shadow: 0 8px 30px rgba(139,92,246,0.6); }
+  .chat-fab svg { width: 24px; height: 24px; }
+  .chat-fab.has-new::after {
+    content: ''; position: absolute; top: 10px; right: 10px;
+    width: 12px; height: 12px; background: #f87171; border-radius: 50%;
+    border: 2px solid #111; animation: chatPulse 1.8s infinite;
+  }
+  @keyframes chatPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.85; } }
+
+  .chat-panel {
+    position: fixed; bottom: 20px; right: 20px;
+    width: 380px; height: 540px; max-height: calc(100vh - 40px);
+    background: #171717; border: 1px solid #262626; border-radius: 14px;
+    display: flex; flex-direction: column;
+    transform: translateY(calc(100% + 40px));
+    transition: transform .3s cubic-bezier(.3,.8,.4,1);
+    z-index: 85; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden;
+  }
+  .chat-panel.open { transform: translateY(0); }
+  .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid #262626; flex-shrink: 0; }
+  .chat-title { font-size: 16px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+  .chat-sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .chat-close {
+    width: 32px; height: 32px; background: transparent;
+    border: none; color: #666; font-size: 22px; cursor: pointer;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .chat-close:hover { color: #fff; background: #262626; }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  .chat-messages::-webkit-scrollbar { width: 6px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  .chat-msg { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; position: relative; }
+  .chat-msg.own { align-self: flex-end; flex-direction: row-reverse; }
+  .chat-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #333; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .chat-avatar.admin { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .chat-avatar.mod { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .chat-bubble {
+    padding: 8px 12px; background: #1e1e1e; border-radius: 14px 14px 14px 4px;
+    max-width: 100%; word-wrap: break-word; overflow-wrap: break-word; min-width: 0;
+    position: relative;
+  }
+  .chat-msg.own .chat-bubble { background: #262626; border-radius: 14px 14px 4px 14px; }
+  .chat-author { font-size: 12px; font-weight: 600; color: #58a6ff; margin-bottom: 2px; }
+  .chat-text { font-size: 14px; color: #e6e6e6; line-height: 1.4; }
+  .chat-msg.own .chat-text { color: #fff; }
+  .chat-time { font-size: 10px; color: #666; margin-top: 4px; text-align: right; }
+  .chat-msg.own .chat-time { text-align: left; }
+  .chat-del {
+    position: absolute; top: -6px; right: -6px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #2a2a2a; border: 1px solid #444;
+    color: #888; cursor: pointer; font-size: 12px;
+    display: none; align-items: center; justify-content: center;
+    line-height: 1; z-index: 1;
+  }
+  .chat-msg:hover .chat-del { display: flex; }
+  .chat-del:hover { color: #f87171; border-color: #f87171; background: #262626; }
+
+  .chat-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #555; padding: 30px; text-align: center; }
+  .chat-empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.5; }
+  .chat-empty-sub { font-size: 13px; margin-top: 4px; color: #444; }
+
+  .chat-login-hint { padding: 12px 18px; text-align: center; font-size: 13px; color: #666; background: #141414; border-top: 1px solid #262626; flex-shrink: 0; }
+  .chat-login-hint a { color: #58a6ff; text-decoration: underline; }
+
+  .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #262626; background: #141414; flex-shrink: 0; }
+  .chat-form input {
+    flex: 1; padding: 10px 14px; background: #111;
+    border: 1px solid #262626; border-radius: 10px;
+    color: #e6e6e6; font-size: 15px; outline: none;
+    transition: border-color .15s; min-width: 0;
+  }
+  .chat-form input:focus { border-color: #404040; }
+  .chat-form input::placeholder { color: #444; }
+  .chat-form input:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chat-form button {
+    width: 42px; height: 42px; background: #fff; color: #111;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-size: 20px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s; flex-shrink: 0;
+  }
+  .chat-form button:hover { opacity: 0.85; }
+  .chat-form button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 700px) {
+    .header-search { display: none; }
+    .header-row { gap: 8px; }
+    .header-actions { gap: 6px; }
+    .header-actions .btn { padding: 8px 12px; font-size: 13px; }
+    .user-badge { padding: 5px 8px; font-size: 13px; max-width: 130px; }
+    .user-name { font-size: 13px; }
+    .btn-add-text, .btn-admin-text, .btn-mod-text { display: none; }
+    .logo { font-size: 18px; letter-spacing: 0.1em; }
+
+    .intro { padding: 32px 0 20px; }
+    .intro h1 { font-size: 26px; }
+    .intro p { font-size: 15px; }
+    .search input { padding: 12px 44px 12px 16px; font-size: 16px; }
+
+    .news-section { padding: 14px 16px; }
+    .news-list { max-height: 220px; }
+    .news-list.collapsed { max-height: 62px; }
+
+    .torrent-item { grid-template-columns: 50px 1fr; padding: 12px 14px; gap: 12px; }
+    .torrent-icon { width: 50px; height: 50px; font-size: 20px; }
+    .torrent-title { font-size: 14px; padding-right: 56px; }
+    .torrent-right { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; padding-top: 6px; margin-left: 62px; }
+    .item-actions { opacity: 1; top: 12px; right: 12px; }
+    .list-header { padding: 16px 0 12px; }
+    .footer-row { flex-direction: column; }
+
+    .modal { padding: 22px; }
+    .modal-overlay.open { padding-top: 4vh; }
+    .form-row { grid-template-columns: 1fr; }
+    .empty { padding: 60px 20px 70px; }
+
+    .torrent-details-head { gap: 12px; flex-direction: column; align-items: flex-start; }
+    .torrent-details-poster { width: 100px; height: 140px; font-size: 40px; align-self: center; }
+    .torrent-details-title { font-size: 18px; }
+    .torrent-details-meta { font-size: 12px; gap: 8px; }
+
+    .screenshots-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+    .lightbox { padding: 10px; }
+    .lightbox-nav { width: 36px; height: 36px; font-size: 18px; }
+
+    .comment-form { flex-direction: column; align-items: stretch; }
+    .comment-form button { width: 100%; }
+    .comments-list { max-height: 260px; }
+
+    .chat-panel { bottom: 0; right: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; border: none; }
+    .chat-fab { bottom: 16px; right: 16px; width: 52px; height: 52px; }
+    .chat-fab svg { width: 22px; height: 22px; }
+    .chat-form input { font-size: 16px; }
+
+    .admin-panel-body { max-height: 65vh; margin: 0 -22px; padding: 0 22px; }
+    .admin-item { grid-template-columns: 1fr; gap: 10px; }
+    .admin-item-actions { justify-content: flex-end; flex-wrap: wrap; }
+    .admin-tabs button { font-size: 13px; padding: 7px 10px; }
+  }
+
+  @media (max-width: 380px) {
+    .torrent-meta { gap: 8px; font-size: 12px; }
+    .torrent-right { margin-left: 0; padding-left: 62px; }
+    .user-badge { max-width: 100px; }
+    .rating-vote button { min-width: 26px; height: 26px; font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-row">
+      <a href="#" class="logo">GAMING</a>
+      <div class="header-search">
+        <input type="search" id="headerSearchInput" placeholder="Поиск раздач…" autocomplete="off" aria-label="Поиск раздач">
+        <span class="header-search-icon">⌕</span>
+      </div>
+      <div class="header-actions" id="headerActions"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="intro">
+    <h1>Игры, программы и музыка в одном месте.</h1>
+    <p id="introSub">Зарегистрируйтесь, чтобы добавлять свои раздачи.</p>
+  </section>
+
+  <section class="news-section" id="newsSection">
+    <div class="news-head">
+      <div class="news-title">Новости сайта</div>
+      <button class="news-toggle" id="newsToggle" title="Свернуть">Свернуть</button>
+    </div>
+    <div class="news-list" id="newsList"></div>
+  </section>
+
+  <div class="search-wrap" id="searchWrap" style="display:none;">
+    <div class="search">
+      <input type="search" id="searchInput" placeholder="Поиск раздачи…">
+      <span class="search-icon">⌕</span>
+    </div>
+  </div>
+
+  <div class="cat-block" id="catBlock" style="display:none;">
+    <nav class="categories" id="categories">
+      <button class="cat-btn active" data-cat="all"><span>Все</span><span class="count" data-count="all">0</span></button>
+      <button class="cat-btn" data-cat="games"><span class="cat-icon">◈</span><span>Игры</span><span class="count" data-count="games">0</span></button>
+      <button class="cat-btn" data-cat="soft"><span class="cat-icon">◇</span><span>Программы</span><span class="count" data-count="soft">0</span></button>
+      <button class="cat-btn" data-cat="music"><span class="cat-icon">♪</span><span>Музыка</span><span class="count" data-count="music">0</span></button>
+    </nav>
+  </div>
+
+  <div class="list-header" id="listHeader" style="display:none;">
+    <span id="resultCount">—</span>
+    <div class="sort-buttons">
+      <button class="active" data-sort="date">Свежие</button>
+      <button data-sort="rating">Рейтинг</button>
+      <button data-sort="size">Размер</button>
+      <button data-sort="comments">Комментарии</button>
+    </div>
+  </div>
+
+  <div class="torrent-list" id="torrentList"></div>
+
+  <div class="empty" id="empty">
+    <div class="empty-icon">◎</div>
+    <h2 id="emptyTitle">Пока ничего нет</h2>
+    <p id="emptyText">Зарегистрируйтесь, чтобы добавить первую раздачу.</p>
+    <button class="btn btn-primary" id="emptyAction">Регистрация</button>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-row">
+      <span>GAMING © 2025</span>
+      <div class="footer-links">
+        <a href="#">Правила</a>
+        <a href="#">FAQ</a>
+        <a href="#">Контакты</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== АВТОРИЗАЦИЯ ===== -->
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="authClose" aria-label="Закрыть">×</button>
+    <h2 id="authTitle">Добро пожаловать</h2>
+    <p class="sub" id="authSub">Войдите или создайте аккаунт.</p>
+    <div class="auth-tabs">
+      <button class="active" data-tab="login">Вход</button>
+      <button data-tab="register">Регистрация</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="form-group">
+        <label for="a-username">Имя пользователя<span class="req">*</span></label>
+        <input type="text" id="a-username" placeholder="например, gamer_2025" maxlength="30" autocomplete="username">
+        <div class="form-hint" id="usernameHint" style="display:none;">Только буквы, цифры, _ и -. От 3 до 30 символов. <strong>Первый пользователь станет админом.</strong></div>
+      </div>
+      <div class="form-group">
+        <label for="a-password">Пароль<span class="req">*</span></label>
+        <input type="password" id="a-password" placeholder="••••••••" maxlength="100" autocomplete="current-password">
+        <div class="form-hint" id="passwordHint" style="display:none;">Минимум 4 символа.</div>
+      </div>
+      <div class="form-group" id="captchaGroup" style="display:none;">
+        <label>Проверка на робота<span class="req">*</span></label>
+        <div class="captcha-box">
+          <div class="captcha-question" id="captchaQuestion">—</div>
+          <button type="button" class="captcha-refresh" id="captchaRefresh" title="Другая капча">↻</button>
+        </div>
+        <div class="captcha-row">
+          <input type="number" id="a-captcha" placeholder="Введите ответ" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-error" id="authError"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="authCancel">Отмена</button>
+        <button type="submit" class="btn-submit" id="authSubmit">Войти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== РАЗДАЧА (форма) ===== -->
+<div class="modal-overlay" id="torrentOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="torrentClose" aria-label="Закрыть">×</button>
+    <h2 id="torrentTitle">Новая раздача</h2>
+    <p class="sub" id="torrentSub">Заполните поля — раздача появится в списке.</p>
+    <form id="torrentForm" novalidate>
+      <div class="form-group">
+        <label for="f-title">Название<span class="req">*</span></label>
+        <input type="text" id="f-title" placeholder="Например: Cyberpunk 2077 v2.13" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label for="f-cat">Категория<span class="req">*</span></label>
+        <select id="f-cat">
+          <option value="games">Игры</option>
+          <option value="soft">Программы</option>
+          <option value="music">Музыка</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="f-size">Размер<span class="req">*</span></label>
+          <input type="text" id="f-size" placeholder="62.7 GB" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label for="f-poster">Постер</label>
+          <input type="url" id="f-poster" placeholder="https://.../cover.jpg" maxlength="500">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f-torrent-url">Ссылка на торрент-файл</label>
+        <input type="url" id="f-torrent-url" placeholder="https://example.com/files/game.torrent" maxlength="500">
+      </div>
+      <div class="form-group">
+        <label>Скриншоты</label>
+        <div id="screenshotsList"></div>
+        <button type="button" class="add-screenshot-btn" id="addScreenshotBtn">+ Добавить скриншот</button>
+        <div class="form-hint">Ссылки на изображения (http:// или https://). Можно добавить несколько.</div>
+      </div>
+      <div class="form-group">
+        <label for="f-desc">Описание</label>
+        <textarea id="f-desc" class="tall" placeholder="Подробное описание раздачи (до 2000 символов)…" maxlength="2000"></textarea>
+        <div class="form-hint"><span id="descCount">0</span> / 2000</div>
+      </div>
+      <div class="form-error" id="torrentError"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="torrentCancel">Отмена</button>
+        <button type="submit" class="btn-submit" id="torrentSubmit">Опубликовать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== ДЕТАЛИ ===== -->
+<div class="modal-overlay" id="detailsOverlay">
+  <div class="modal modal-torrent" role="dialog" aria-modal="true">
+    <button class="modal-close" id="detailsClose" aria-label="Закрыть">×</button>
+    <div id="detailsContent"></div>
+  </div>
+</div>
+
+<!-- ===== ПАНЕЛЬ АДМИНА/МОДЕРАТОРА ===== -->
+<div class="modal-overlay" id="adminOverlay">
+  <div class="modal modal-wide" role="dialog" aria-modal="true">
+    <button class="modal-close" id="adminClose" aria-label="Закрыть">×</button>
+    <h2 id="adminTitle"><span class="admin-icon">★</span> Панель администратора</h2>
+    <p class="sub" id="adminSub">Управление раздачами, пользователями и новостями.</p>
+    <div class="admin-tabs" id="adminTabs"></div>
+    <div class="admin-panel-body" id="adminContent"></div>
+  </div>
+</div>
+
+<!-- ===== ЛАЙТБОКС ДЛЯ СКРИНШОТОВ ===== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр скриншота">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Предыдущий">‹</button>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Следующий">›</button>
+  <img src="" alt="" id="lightboxImg">
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<!-- ===== ЧАТ ===== -->
+<button class="chat-fab" id="chatFab" aria-label="Открыть чат">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+</button>
+
+<aside class="chat-panel" id="chatPanel" aria-label="Чат">
+  <header class="chat-header">
+    <div>
+      <div class="chat-title">Чат</div>
+      <div class="chat-sub">Общий канал</div>
+    </div>
+    <button class="chat-close" id="chatClose" aria-label="Закрыть чат">×</button>
+  </header>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-empty" id="chatEmpty">
+    <div class="chat-empty-icon">💬</div>
+    <div>Пока тихо</div>
+    <div class="chat-empty-sub">Начните обсуждение</div>
+  </div>
+  <div class="chat-login-hint" id="chatLoginHint" style="display:none;">
+    <a href="#" id="chatLoginLink">Войдите</a>, чтобы писать
+  </div>
+  <form class="chat-form" id="chatForm">
+    <input type="text" id="chatInput" placeholder="Сообщение…" maxlength="500" autocomplete="off">
+    <button type="submit" aria-label="Отправить">→</button>
+  </form>
+</aside>
+
+<script>
+/* ==========================================================
+   ХРАНИЛИЩЕ
+   ========================================================== */
+const USERS_KEY    = 'tracker_users_v6';
+const SESSION_KEY  = 'tracker_session_v6';
+const TORRENTS_KEY = 'tracker_torrents_v6';
+const CHAT_KEY     = 'tracker_chat_v6';
+const CHAT_LASTREAD_KEY = 'tracker_chat_lastread_v6';
+const COMMENTS_KEY = 'tracker_comments_v6';
+const NEWS_KEY     = 'tracker_news_v6';
+const RATINGS_KEY  = 'tracker_ratings_v6';
+
+/* ==========================================================
+   КАТЕГОРИИ
+   ========================================================== */
+const CATEGORIES = {
+  games: { icon: '◈', label: 'Игры' },
+  soft:  { icon: '◇', label: 'Программы' },
+  music: { icon: '♪', label: 'Музыка' },
+};
+
+function hashPassword(pwd) {
+  let h = 0;
+  const s = 'salt_' + pwd + '_tracker';
+  for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+  return 'h' + Math.abs(h).toString(36);
+}
+function loadJSON(key, fallback) {
+  try { const raw = localStorage.getItem(key); if (!raw) return fallback; const v = JSON.parse(raw); return v ?? fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) { console.warn('Не удалось сохранить', e); }
+}
+
+/* ==========================================================
+   СОСТОЯНИЕ
+   ========================================================== */
+let users    = loadJSON(USERS_KEY, []);
+let torrents = loadJSON(TORRENTS_KEY, []);
+let session  = loadJSON(SESSION_KEY, null);
+let chatMessages = loadJSON(CHAT_KEY, []);
+let comments = loadJSON(COMMENTS_KEY, []);
+let news     = loadJSON(NEWS_KEY, []);
+let ratings  = loadJSON(RATINGS_KEY, []);
+let lastReadAt = loadJSON(CHAT_LASTREAD_KEY, 0);
+let newsCollapsed = false;
+
+(function ensureAdmin() {
+  if (users.length > 0 && !users.some(u => u.isAdmin)) {
+    const oldest = [...users].sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0))[0];
+    oldest.isAdmin = true;
+    saveJSON(USERS_KEY, users);
+  }
+})();
+
+(function migrateData() {
+  let changed = false;
+  torrents.forEach(t => {
+    if ('magnet' in t) {
+      if (t.magnet && !t.torrentUrl && /^https?:\/\//i.test(t.magnet)) t.torrentUrl = t.magnet;
+      delete t.magnet; changed = true;
+    }
+    if ('subcat' in t) { delete t.subcat; changed = true; }
+    if (!('posterUrl' in t)) { t.posterUrl = ''; changed = true; }
+    if (!Array.isArray(t.screenshots)) { t.screenshots = []; changed = true; }
+    if ('seeders' in t) { delete t.seeders; changed = true; }
+    if ('leechers' in t) { delete t.leechers; changed = true; }
+    if ('seedVotes' in t) { delete t.seedVotes; changed = true; }
+    if ('leechVotes' in t) { delete t.leechVotes; changed = true; }
+  });
+  if (changed) saveJSON(TORRENTS_KEY, torrents);
+})();
+
+(function initWelcomeNews() {
+  if (!news.length && !users.length && !torrents.length) {
+    news.push({
+      id: Date.now(),
+      type: 'welcome',
+      text: 'Добро пожаловать в GAMING! Зарегистрируйтесь, чтобы добавлять раздачи, оценивать их, общаться в чате и комментировать.',
+      time: Date.now(),
+    });
+    saveJSON(NEWS_KEY, news);
+  }
+})();
+
+let currentUser = session ? users.find(u => u.id === session.userId) || null : null;
+if (!currentUser && session) { session = null; saveJSON(SESSION_KEY, null); }
+
+let state = { cat: 'all', query: '', sort: 'date' };
+let editingId = null;
+let authMode = 'login';
+let chatOpen = false;
+let adminTab = 'torrents';
+let openedTorrentId = null;
+let captcha = { a: 0, b: 0 };
+
+function isAdmin(u = currentUser) { return !!(u && u.isAdmin); }
+function isModerator(u = currentUser) { return !!(u && u.isModerator); }
+function canModerate() { return isAdmin() || isModerator(); }
+function roleBadge(u) {
+  if (u.isAdmin) return '<span class="role-badge admin">админ</span>';
+  if (u.isModerator) return '<span class="role-badge mod">модер</span>';
+  return '';
+}
+function avatarClass(u) {
+  if (!u) return '';
+  if (u.isAdmin) return 'admin';
+  if (u.isModerator) return 'mod';
+  return '';
+}
+
+/* ==========================================================
+   УТИЛИТЫ
+   ========================================================== */
+function sizeToBytes(s) {
+  const m = String(s).trim().match(/^([\d.,]+)\s*(B|KB|MB|GB|TB)$/i);
+  if (!m) return 0;
+  const mult = { 'B':1, 'KB':1024, 'MB':1024**2, 'GB':1024**3, 'TB':1024**4 };
+  return parseFloat(m[1].replace(',', '.')) * (mult[m[2].toUpperCase()] || 0);
+}
+function pluralize(n, forms) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return forms[2];
+  if (b > 1 && b < 5) return forms[1];
+  if (b === 1) return forms[0];
+  return forms[2];
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function initial(name) { return (name || '?')[0].toUpperCase(); }
+function formatDate(ts) {
+  const d = new Date(ts);
+  return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+}
+function formatChatTime(ts) {
+  const d = new Date(ts), now = new Date();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  if (d.toDateString() === now.toDateString()) return `${hh}:${mm}`;
+  const yd = new Date(now); yd.setDate(yd.getDate() - 1);
+  if (d.toDateString() === yd.toDateString()) return `вчера ${hh}:${mm}`;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}.${mo} ${hh}:${mm}`;
+}
+function getCommentCount(torrentId) { return comments.filter(c => c.torrentId === torrentId).length; }
+function truncate(s, n) { return s.length > n ? s.slice(0, n) + '…' : s; }
+function isValidUrl(url) { return /^https?:\/\/\S+$/i.test(url); }
+function getScreenshotCount(t) { return Array.isArray(t.screenshots) ? t.screenshots.length : 0; }
+
+/* ==========================================================
+   ОЦЕНКИ
+   ========================================================== */
+function getRatingStats(torrentId) {
+  const rs = ratings.filter(r => r.torrentId === torrentId);
+  if (!rs.length) return { avg: 0, count: 0, my: 0 };
+  const sum = rs.reduce((s, r) => s + r.value, 0);
+  const my = currentUser ? (rs.find(r => r.userId === currentUser.id)?.value || 0) : 0;
+  return { avg: sum / rs.length, count: rs.length, my };
+}
+function setRating(torrentId, value) {
+  if (!currentUser) return;
+  const existing = ratings.find(r => r.torrentId === torrentId && r.userId === currentUser.id);
+  if (existing) existing.value = value;
+  else ratings.push({ id: Date.now() + Math.random(), torrentId, userId: currentUser.id, value, time: Date.now() });
+  saveJSON(RATINGS_KEY, ratings);
+}
+
+/* ==========================================================
+   НОВОСТИ
+   ========================================================== */
+const NEWS_ICONS = { welcome: '🎮', torrent: '📦', user: '👤', comment: '💬', manual: '📢', admin: '★' };
+
+function addNews(type, text) {
+  news.push({ id: Date.now() + Math.random(), type, text, time: Date.now() });
+  if (news.length > 60) news = news.slice(-60);
+  saveJSON(NEWS_KEY, news);
+  renderNews();
+}
+
+const newsListEl = document.getElementById('newsList');
+const newsToggle = document.getElementById('newsToggle');
+
+newsToggle.addEventListener('click', () => {
+  newsCollapsed = !newsCollapsed;
+  newsListEl.classList.toggle('collapsed', newsCollapsed);
+  newsToggle.textContent = newsCollapsed ? 'Развернуть' : 'Свернуть';
+});
+
+function renderNews() {
+  if (!news.length) {
+    newsListEl.innerHTML = `<div class="news-empty">Новостей пока нет</div>`;
+    return;
+  }
+  const sorted = [...news].sort((a,b) => b.time - a.time).slice(0, 30);
+  newsListEl.innerHTML = sorted.map(n => {
+    const icon = NEWS_ICONS[n.type] || '•';
+    let text = escapeHtml(n.text);
+    text = text.replace(/@([a-zA-Zа-яА-Я0-9_.-]+)/g, '<strong>@$1</strong>');
+    text = text.replace(/«([^»]+)»/g, '<strong>«$1»</strong>');
+    return `
+      <div class="news-item">
+        <div class="news-icon">${icon}</div>
+        <div class="news-body">
+          <div class="news-text">${text}</div>
+          <div class="news-meta">${formatChatTime(n.time)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==========================================================
+   ШАПКА
+   ========================================================== */
+const headerActions = document.getElementById('headerActions');
+
+function renderHeader() {
+  if (currentUser) {
+    let panelBtn = '';
+    if (isAdmin()) {
+      panelBtn = `<button class="btn btn-admin" id="btnPanel"><span>★</span><span class="btn-admin-text">Админ</span></button>`;
+    } else if (isModerator()) {
+      panelBtn = `<button class="btn btn-mod" id="btnPanel"><span>🛡</span><span class="btn-mod-text">Модер</span></button>`;
+    }
+    const roleClass = avatarClass(currentUser);
+    headerActions.innerHTML = `
+      ${panelBtn}
+      <button class="btn btn-primary" id="btnAdd"><span>+</span><span class="btn-add-text">Добавить</span></button>
+      <div class="user-badge" title="${escapeHtml(currentUser.name)}${isAdmin() ? ' · администратор' : isModerator() ? ' · модератор' : ''}">
+        <div class="user-avatar ${roleClass}">${escapeHtml(initial(currentUser.name))}</div>
+        <span class="user-name">${escapeHtml(currentUser.name)}</span>
+      </div>
+      <button class="btn btn-ghost" id="btnLogout" title="Выйти">Выйти</button>
+    `;
+    document.getElementById('btnAdd').addEventListener('click', () => openTorrentModal());
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    if (panelBtn) document.getElementById('btnPanel').addEventListener('click', openAdmin);
+  } else {
+    headerActions.innerHTML = `
+      <button class="btn btn-ghost" id="btnLogin">Войти</button>
+      <button class="btn btn-primary" id="btnRegister">Регистрация</button>
+    `;
+    document.getElementById('btnLogin').addEventListener('click', () => openAuth('login'));
+    document.getElementById('btnRegister').addEventListener('click', () => openAuth('register'));
+  }
+}
+
+/* ==========================================================
+   КАТЕГОРИИ
+   ========================================================== */
+const categoriesEl = document.getElementById('categories');
+function renderCategories() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const c = el.dataset.count;
+    el.textContent = c === 'all' ? torrents.length : torrents.filter(t => t.cat === c).length;
+  });
+}
+
+/* ==========================================================
+   СПИСОК
+   ========================================================== */
+const listEl     = document.getElementById('torrentList');
+const emptyEl    = document.getElementById('empty');
+const searchWrap = document.getElementById('searchWrap');
+const catBlock   = document.getElementById('catBlock');
+const listHeader = document.getElementById('listHeader');
+const countEl    = document.getElementById('resultCount');
+
+/* ==========================================================
+   ПОИСК: синхронизация шапки и основной строки
+   ========================================================== */
+const headerSearchInput = document.getElementById('headerSearchInput');
+const mainSearchInput   = document.getElementById('searchInput');
+
+function syncSearchInputs(q) {
+  if (mainSearchInput && mainSearchInput.value !== q) mainSearchInput.value = q;
+  if (headerSearchInput && headerSearchInput.value !== q) headerSearchInput.value = q;
+}
+function applyQuery(q) {
+  state.query = q;
+  syncSearchInputs(q);
+  render();
+}
+
+function getFiltered() {
+  let list = [...torrents];
+  if (state.cat !== 'all') list = list.filter(t => t.cat === state.cat);
+  if (state.query) {
+    const q = state.query.toLowerCase();
+    list = list.filter(t =>
+      t.title.toLowerCase().includes(q) ||
+      (t.desc && t.desc.toLowerCase().includes(q)) ||
+      (t.ownerName && t.ownerName.toLowerCase().includes(q))
+    );
+  }
+  if (state.sort === 'rating') list.sort((a,b) => getRatingStats(b.id).avg - getRatingStats(a.id).avg);
+  else if (state.sort === 'size') list.sort((a,b) => sizeToBytes(b.size) - sizeToBytes(a.size));
+  else if (state.sort === 'comments') list.sort((a,b) => getCommentCount(b.id) - getCommentCount(a.id));
+  else list.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return list;
+}
+
+function render() {
+  const isEmpty = torrents.length === 0;
+  searchWrap.style.display = isEmpty ? 'none' : '';
+  catBlock.style.display   = isEmpty ? 'none' : '';
+  listHeader.style.display = isEmpty ? 'none' : '';
+  emptyEl.style.display    = isEmpty ? '' : 'none';
+
+  if (isEmpty) {
+    if (currentUser) {
+      document.getElementById('emptyTitle').textContent = 'Пока ничего нет';
+      document.getElementById('emptyText').textContent  = 'Добавьте первую игру, программу или музыку — она появится в этом списке.';
+      document.getElementById('emptyAction').textContent = '+ Добавить раздачу';
+      document.getElementById('emptyAction').onclick = () => openTorrentModal();
+    } else {
+      document.getElementById('emptyTitle').textContent = 'Трекер пуст';
+      document.getElementById('emptyText').textContent  = users.length === 0
+        ? 'Зарегистрируйтесь первым — вы станете администратором GAMING.'
+        : 'Зарегистрируйтесь или войдите, чтобы добавить первую раздачу.';
+      document.getElementById('emptyAction').textContent = 'Регистрация';
+      document.getElementById('emptyAction').onclick = () => openAuth('register');
+    }
+  }
+
+  document.getElementById('introSub').textContent = currentUser
+    ? `Привет, ${currentUser.name}${isAdmin() ? ' ★' : isModerator() ? ' 🛡' : ''}. Кликните по раздаче, чтобы открыть детали.`
+    : 'Игры, программы и музыка. Зарегистрируйтесь, чтобы добавлять раздачи и оценивать их.';
+
+  renderCategories();
+  if (isEmpty) { listEl.innerHTML = ''; return; }
+
+  const list = getFiltered();
+  const noun = pluralize(list.length, ['раздача','раздачи','раздач']);
+  countEl.textContent = `${list.length} ${noun}`;
+
+  if (!list.length) {
+    listEl.innerHTML = `<div style="padding:48px 20px;text-align:center;color:#555;background:#141414;">Ничего не найдено по запросу «${escapeHtml(state.query)}»</div>`;
+    return;
+  }
+
+  const mod = canModerate();
+  listEl.innerHTML = list.map(t => {
+    const c = CATEGORIES[t.cat] || { icon: '?', label: '—' };
+    const isMine = currentUser && t.ownerId === currentUser.id;
+    const canDelete = isMine || mod;
+    const canEdit   = isMine || isAdmin();
+    const author = t.ownerName || 'аноним';
+    const cc = getCommentCount(t.id);
+    const hasFile = !!t.torrentUrl;
+    const rating = getRatingStats(t.id);
+    const shots = getScreenshotCount(t);
+
+    const posterHtml = t.posterUrl
+      ? `<div class="torrent-icon"><img src="${escapeHtml(t.posterUrl)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML='${c.icon}'"></div>`
+      : `<div class="torrent-icon">${c.icon}</div>`;
+
+    return `
+      <article class="torrent-item" data-id="${t.id}">
+        ${posterHtml}
+        <div class="torrent-body">
+          <div class="torrent-title">${escapeHtml(t.title)}</div>
+          <div class="torrent-meta">
+            <span>${c.label}</span>
+            <span class="dot"></span>
+            <span>${escapeHtml(t.size)}</span>
+            <span class="dot"></span>
+            <span class="rating-badge ${rating.count ? '' : 'empty'}">${rating.count ? rating.avg.toFixed(1) + ' (' + rating.count + ')' : '—'}</span>
+            <span class="dot"></span>
+            <span class="author" ${isMine ? 'style="color:#58a6ff;"' : ''}>${escapeHtml(author)}</span>
+            <span class="dot"></span>
+            <span class="comments-count">${cc}</span>
+            ${shots ? `<span class="dot"></span><span class="shots-count">${shots}</span>` : ''}
+            ${hasFile ? `<span class="dot"></span><span class="has-file">.torrent</span>` : ''}
+          </div>
+        </div>
+        <div class="torrent-right">
+          <span class="torrent-size">${escapeHtml(t.size)}</span>
+          <span class="torrent-date">${t.date || ''}</span>
+        </div>
+        ${(canDelete || canEdit) ? `
+        <div class="item-actions">
+          ${canEdit ? `<button class="icon-btn edit" data-act="edit" title="Редактировать">✎</button>` : ''}
+          ${canDelete ? `<button class="icon-btn del" data-act="del" title="Удалить">×</button>` : ''}
+        </div>` : ''}
+      </article>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('.torrent-item').forEach(item => {
+    const id = Number(item.dataset.id);
+    item.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      openDetails(id);
+    });
+    const editBtn = item.querySelector('[data-act="edit"]');
+    const delBtn  = item.querySelector('[data-act="del"]');
+    if (editBtn) editBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); openTorrentModal(id);
+    });
+    if (delBtn) delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!confirm('Удалить эту раздачу? Все комментарии, оценки и новости о ней тоже будут удалены.')) return;
+      torrents = torrents.filter(t => t.id !== id);
+      comments = comments.filter(c => c.torrentId !== id);
+      ratings  = ratings.filter(r => r.torrentId !== id);
+      saveJSON(TORRENTS_KEY, torrents);
+      saveJSON(COMMENTS_KEY, comments);
+      saveJSON(RATINGS_KEY, ratings);
+      render();
+    });
+  });
+}
+
+categoriesEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.cat = btn.dataset.cat;
+  render();
+});
+
+mainSearchInput.addEventListener('input', e => applyQuery(e.target.value.trim()));
+if (headerSearchInput) {
+  headerSearchInput.addEventListener('input', e => applyQuery(e.target.value.trim()));
+}
+
+document.querySelectorAll('.sort-buttons button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sort-buttons button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.sort = btn.dataset.sort;
+    render();
+  });
+});
+
+/* ==========================================================
+   КАПЧА
+   ========================================================== */
+function generateCaptcha() {
+  captcha.a = Math.floor(Math.random() * 9) + 1;
+  captcha.b = Math.floor(Math.random() * 9) + 1;
+  document.getElementById('captchaQuestion').textContent = `${captcha.a} + ${captcha.b} = ?`;
+  document.getElementById('a-captcha').value = '';
+}
+document.getElementById('captchaRefresh').addEventListener('click', generateCaptcha);
+
+/* ==========================================================
+   АВТОРИЗАЦИЯ
+   ========================================================== */
+const authOverlay = document.getElementById('authOverlay');
+const authForm    = document.getElementById('authForm');
+const authError   = document.getElementById('authError');
+const authTitle   = document.getElementById('authTitle');
+const authSub     = document.getElementById('authSub');
+const authSubmit  = document.getElementById('authSubmit');
+const usernameHint = document.getElementById('usernameHint');
+const passwordHint = document.getElementById('passwordHint');
+const captchaGroup = document.getElementById('captchaGroup');
+
+function openAuth(mode = 'login') {
+  setAuthMode(mode);
+  authError.textContent = '';
+  authForm.reset();
+  authOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('a-username').focus(), 50);
+}
+function closeAuth() {
+  authOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  authError.textContent = '';
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelectorAll('.auth-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === mode));
+  if (mode === 'login') {
+    authTitle.textContent = 'Вход';
+    authSub.textContent = 'Войдите в свой аккаунт.';
+    authSubmit.textContent = 'Войти';
+    usernameHint.style.display = 'none';
+    passwordHint.style.display = 'none';
+    captchaGroup.style.display = 'none';
+    document.getElementById('a-password').setAttribute('autocomplete', 'current-password');
+  } else {
+    authTitle.textContent = 'Регистрация';
+    authSub.textContent = users.length === 0
+      ? 'Создайте аккаунт — вы станете первым администратором GAMING.'
+      : 'Создайте аккаунт — это займёт секунду.';
+    authSubmit.textContent = 'Создать аккаунт';
+    usernameHint.style.display = '';
+    passwordHint.style.display = '';
+    captchaGroup.style.display = '';
+    generateCaptcha();
+    document.getElementById('a-password').setAttribute('autocomplete', 'new-password');
+  }
+}
+
+document.querySelectorAll('.auth-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => { setAuthMode(btn.dataset.tab); authError.textContent = ''; });
+});
+document.getElementById('authClose').addEventListener('click', closeAuth);
+document.getElementById('authCancel').addEventListener('click', closeAuth);
+authOverlay.addEventListener('click', e => { if (e.target === authOverlay) closeAuth(); });
+
+authForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('a-username').value.trim();
+  const pass = document.getElementById('a-password').value;
+  authError.textContent = '';
+
+  if (!name) { authError.textContent = 'Введите имя пользователя'; return; }
+  if (!pass) { authError.textContent = 'Введите пароль'; return; }
+  const nameLower = name.toLowerCase();
+
+  if (authMode === 'register') {
+    const capAns = parseInt(document.getElementById('a-captcha').value, 10);
+    if (capAns !== captcha.a + captcha.b) {
+      authError.textContent = 'Неверный ответ на капчу';
+      generateCaptcha();
+      return;
+    }
+    if (name.length < 3) { authError.textContent = 'Имя должно быть не короче 3 символов'; return; }
+    if (name.length > 30) { authError.textContent = 'Имя должно быть не длиннее 30 символов'; return; }
+    if (!/^[a-zA-Zа-яА-Я0-9_.-]+$/.test(name)) { authError.textContent = 'Только буквы, цифры, _ . -'; return; }
+    if (pass.length < 4) { authError.textContent = 'Пароль должен быть не короче 4 символов'; return; }
+    if (users.some(u => u.name.toLowerCase() === nameLower)) { authError.textContent = 'Такое имя уже занято'; return; }
+
+    const isFirst = users.length === 0;
+    const newUser = { id: Date.now(), name, pass: hashPassword(pass), createdAt: Date.now(), isAdmin: isFirst, isModerator: false };
+    users.push(newUser);
+    saveJSON(USERS_KEY, users);
+    loginAs(newUser);
+    closeAuth();
+    renderHeader();
+    render();
+    updateChatFormState();
+    addNews('user', `Новый пользователь @${name} присоединился к GAMING${isFirst ? ' (первый администратор)' : ''}.`);
+    if (isFirst) {
+      setTimeout(() => alert('Вы — первый пользователь GAMING и получили права администратора.'), 300);
+    }
+  } else {
+    const user = users.find(u => u.name.toLowerCase() === nameLower);
+    if (!user) { authError.textContent = 'Пользователь не найден'; return; }
+    if (user.pass !== hashPassword(pass)) { authError.textContent = 'Неверный пароль'; return; }
+    loginAs(user);
+    closeAuth();
+    renderHeader();
+    render();
+    updateChatFormState();
+  }
+});
+
+function loginAs(user) {
+  currentUser = user;
+  session = { userId: user.id, name: user.name };
+  saveJSON(SESSION_KEY, session);
+}
+function logout() {
+  if (!confirm('Выйти из аккаунта?')) return;
+  currentUser = null;
+  session = null;
+  saveJSON(SESSION_KEY, null);
+  state.cat = 'all';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+  renderHeader();
+  render();
+  updateChatFormState();
+  if (openedTorrentId) closeDetails();
+}
+
+/* ==========================================================
+   СКРИНШОТЫ В ФОРМЕ РАЗДАЧИ
+   ========================================================== */
+const screenshotsListEl = document.getElementById('screenshotsList');
+const addScreenshotBtn  = document.getElementById('addScreenshotBtn');
+
+function addScreenshotRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'screenshot-row';
+  const input = document.createElement('input');
+  input.type = 'url';
+  input.placeholder = 'https://example.com/screen.jpg';
+  input.maxLength = 500;
+  input.value = value;
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'screenshot-remove';
+  removeBtn.title = 'Удалить скриншот';
+  removeBtn.textContent = '×';
+  removeBtn.addEventListener('click', () => {
+    row.remove();
+    if (!screenshotsListEl.children.length) addScreenshotRow();
+  });
+  row.appendChild(input);
+  row.appendChild(removeBtn);
+  screenshotsListEl.appendChild(row);
+}
+
+addScreenshotBtn.addEventListener('click', () => addScreenshotRow());
+
+function getScreenshotInputs() {
+  return Array.from(screenshotsListEl.querySelectorAll('input'))
+    .map(inp => inp.value.trim())
+    .filter(Boolean);
+}
+
+/* ==========================================================
+   МОДАЛКА РАЗДАЧИ
+   ========================================================== */
+const torrentOverlay = document.getElementById('torrentOverlay');
+const torrentForm    = document.getElementById('torrentForm');
+const torrentError   = document.getElementById('torrentError');
+const torrentTitle   = document.getElementById('torrentTitle');
+const torrentSub     = document.getElementById('torrentSub');
+const torrentSubmit  = document.getElementById('torrentSubmit');
+const fCat           = document.getElementById('f-cat');
+const descInput      = document.getElementById('f-desc');
+const descCountEl    = document.getElementById('descCount');
+
+descInput.addEventListener('input', () => { descCountEl.textContent = descInput.value.length; });
+
+function openTorrentModal(id = null) {
+  if (!currentUser) { openAuth('login'); return; }
+  editingId = id;
+  torrentError.textContent = '';
+  torrentForm.reset();
+  descCountEl.textContent = '0';
+  screenshotsListEl.innerHTML = '';
+
+  if (id) {
+    const t = torrents.find(x => x.id === id);
+    if (!t) return;
+    if (t.ownerId !== currentUser.id && !isAdmin()) {
+      alert('Вы можете редактировать только свои раздачи');
+      return;
+    }
+    torrentTitle.textContent = 'Редактировать раздачу';
+    torrentSub.textContent = 'Измените поля и сохраните.';
+    torrentSubmit.textContent = 'Сохранить';
+    document.getElementById('f-title').value = t.title;
+    fCat.value = t.cat;
+    document.getElementById('f-size').value        = t.size;
+    document.getElementById('f-poster').value      = t.posterUrl || '';
+    document.getElementById('f-torrent-url').value = t.torrentUrl || '';
+    descInput.value = t.desc || '';
+    descCountEl.textContent = descInput.value.length;
+
+    if (t.screenshots && t.screenshots.length) {
+      t.screenshots.forEach(url => addScreenshotRow(url));
+    } else {
+      addScreenshotRow();
+    }
+  } else {
+    torrentTitle.textContent = 'Новая раздача';
+    torrentSub.textContent = 'Заполните поля — раздача появится в списке.';
+    torrentSubmit.textContent = 'Опубликовать';
+    addScreenshotRow();
+  }
+
+  torrentOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('f-title').focus(), 50);
+}
+function closeTorrentModal() {
+  torrentOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  editingId = null;
+}
+document.getElementById('torrentClose').addEventListener('click', closeTorrentModal);
+document.getElementById('torrentCancel').addEventListener('click', closeTorrentModal);
+torrentOverlay.addEventListener('click', e => { if (e.target === torrentOverlay) closeTorrentModal(); });
+
+torrentForm.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!currentUser) { closeTorrentModal(); openAuth('login'); return; }
+
+  const title      = document.getElementById('f-title').value.trim();
+  const cat        = fCat.value;
+  const size       = document.getElementById('f-size').value.trim();
+  const posterUrl  = document.getElementById('f-poster').value.trim();
+  const torrentUrl = document.getElementById('f-torrent-url').value.trim();
+  const desc       = descInput.value.trim();
+  const screenshots = getScreenshotInputs();
+
+  torrentError.textContent = '';
+  if (!title) { torrentError.textContent = 'Укажите название'; return; }
+  if (!size)  { torrentError.textContent = 'Укажите размер'; return; }
+  if (!/^[\d.,]+\s*(B|KB|MB|GB|TB)$/i.test(size)) { torrentError.textContent = 'Размер в формате: «512 MB», «62.7 GB», «1.1 TB»'; return; }
+  if (posterUrl && !isValidUrl(posterUrl)) { torrentError.textContent = 'Постер: ссылка должна начинаться с http:// или https://'; return; }
+  if (torrentUrl && !isValidUrl(torrentUrl)) { torrentError.textContent = 'Ссылка на .torrent должна начинаться с http:// или https://'; return; }
+  for (const s of screenshots) {
+    if (!isValidUrl(s)) { torrentError.textContent = 'Скриншот: ссылка должна начинаться с http:// или https://'; return; }
+  }
+  if (desc.length > 2000) { torrentError.textContent = 'Описание не должно превышать 2000 символов'; return; }
+  if (!CATEGORIES[cat]) { torrentError.textContent = 'Неизвестная категория'; return; }
+
+  const normalizedSize = size.replace(/\s+/g, ' ').toUpperCase();
+
+  if (editingId) {
+    const idx = torrents.findIndex(t => t.id === editingId);
+    if (idx === -1) { torrentError.textContent = 'Раздача не найдена'; return; }
+    if (torrents[idx].ownerId !== currentUser.id && !isAdmin()) { torrentError.textContent = 'Нет прав'; return; }
+    torrents[idx] = {
+      ...torrents[idx],
+      title, cat, size: normalizedSize, posterUrl, torrentUrl, desc, screenshots,
+    };
+    saveJSON(TORRENTS_KEY, torrents);
+    closeTorrentModal();
+  } else {
+    torrents.push({
+      id: Date.now(),
+      ownerId: currentUser.id,
+      ownerName: currentUser.name,
+      title, cat, size: normalizedSize, posterUrl, torrentUrl, desc, screenshots,
+      date: todayISO(),
+      createdAt: Date.now(),
+    });
+    saveJSON(TORRENTS_KEY, torrents);
+    closeTorrentModal();
+    addNews('torrent', `@${currentUser.name} добавил(а) новую раздачу «${truncate(title, 60)}» в категории «${CATEGORIES[cat].label}».`);
+  }
+
+  state.cat = 'all'; state.query = ''; state.sort = 'date';
+  syncSearchInputs('');
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+  document.querySelectorAll('.sort-buttons button').forEach(b => b.classList.toggle('active', b.dataset.sort === 'date'));
+  render();
+});
+
+/* ==========================================================
+   ЛАЙТБОКС
+   ========================================================== */
+const lightboxEl      = document.getElementById('lightbox');
+const lightboxImg     = document.getElementById('lightboxImg');
+const lightboxCounter = document.getElementById('lightboxCounter');
+const lightboxPrev    = document.getElementById('lightboxPrev');
+const lightboxNext    = document.getElementById('lightboxNext');
+
+let lightboxImages = [];
+let lightboxIdx = 0;
+
+function openLightbox(images, idx) {
+  if (!images || !images.length) return;
+  lightboxImages = images;
+  lightboxIdx = Math.max(0, Math.min(idx, images.length - 1));
+  updateLightbox();
+  lightboxEl.classList.add('open');
+}
+function closeLightbox() {
+  lightboxEl.classList.remove('open');
+  lightboxImages = [];
+  lightboxIdx = 0;
+}
+function updateLightbox() {
+  if (!lightboxImages.length) return;
+  lightboxImg.src = lightboxImages[lightboxIdx];
+  lightboxImg.alt = `Скриншот ${lightboxIdx + 1}`;
+  lightboxCounter.textContent = `${lightboxIdx + 1} / ${lightboxImages.length}`;
+  const multi = lightboxImages.length > 1;
+  lightboxPrev.style.display = multi ? '' : 'none';
+  lightboxNext.style.display = multi ? '' : 'none';
+}
+function lightboxStep(delta) {
+  if (!lightboxImages.length) return;
+  lightboxIdx = (lightboxIdx + delta + lightboxImages.length) % lightboxImages.length;
+  updateLightbox();
+}
+
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+lightboxPrev.addEventListener('click', () => lightboxStep(-1));
+lightboxNext.addEventListener('click', () => lightboxStep(1));
+lightboxEl.addEventListener('click', (e) => {
+  if (e.target === lightboxEl) closeLightbox();
+});
+
+/* ==========================================================
+   ДЕТАЛИ
+   ========================================================== */
+const detailsOverlay = document.getElementById('detailsOverlay');
+const detailsContent = document.getElementById('detailsContent');
+
+function openDetails(torrentId) {
+  const t = torrents.find(x => x.id === torrentId);
+  if (!t) return;
+  openedTorrentId = torrentId;
+  renderDetails(t);
+  detailsOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetails() {
+  detailsOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  openedTorrentId = null;
+}
+document.getElementById('detailsClose').addEventListener('click', closeDetails);
+detailsOverlay.addEventListener('click', e => { if (e.target === detailsOverlay) closeDetails(); });
+
+function renderDetails(t) {
+  const c = CATEGORIES[t.cat] || { icon: '?', label: '—' };
+  const list = comments.filter(x => x.torrentId === t.id).sort((a,b) => a.time - b.time);
+  const rating = getRatingStats(t.id);
+
+  const commentsHtml = list.length
+    ? list.map(cm => {
+        const isOwn = currentUser && cm.authorId === currentUser.id;
+        const authorUser = users.find(u => u.id === cm.authorId);
+        const canDel = isOwn || canModerate();
+        const acls = authorUser ? avatarClass(authorUser) : '';
+        return `
+          <div class="comment">
+            <div class="comment-avatar ${acls}">${escapeHtml(initial(cm.authorName))}</div>
+            <div class="comment-body">
+              <div class="comment-head">
+                <span class="comment-author ${isOwn ? 'own' : ''}">${escapeHtml(cm.authorName)}${isOwn ? ' (вы)' : ''}</span>
+                <span class="comment-time">${formatChatTime(cm.time)}</span>
+              </div>
+              <div class="comment-text">${escapeHtml(cm.text)}</div>
+            </div>
+            ${canDel ? `<button class="comment-del" data-del="${escapeHtml(String(cm.id))}" title="Удалить">×</button>` : ''}
+          </div>
+        `;
+      }).join('')
+    : `<div class="comments-empty">Пока нет комментариев — будьте первым</div>`;
+
+  const formHtml = currentUser
+    ? `<form class="comment-form" id="commentForm">
+         <textarea id="commentInput" placeholder="Написать комментарий…" maxlength="500" rows="1"></textarea>
+         <button type="submit">Отправить</button>
+       </form>`
+    : `<div class="comment-login-hint"><a href="#" id="commentLoginLink">Войдите</a>, чтобы оставить комментарий</div>`;
+
+  const torrentBtn = t.torrentUrl
+    ? `<a class="btn-torrent" href="${escapeHtml(t.torrentUrl)}" target="_blank" rel="noopener noreferrer" download>⤓ Скачать .torrent</a>`
+    : `<button class="btn-torrent disabled" disabled>Файл не указан</button>`;
+
+  const posterHtml = t.posterUrl
+    ? `<div class="torrent-details-poster"><img src="${escapeHtml(t.posterUrl)}" alt="" onerror="this.parentNode.innerHTML='${c.icon}'"></div>`
+    : `<div class="torrent-details-poster">${c.icon}</div>`;
+
+  const shots = Array.isArray(t.screenshots) ? t.screenshots : [];
+  const screenshotsHtml = shots.length
+    ? `<div class="screenshots-section">
+         <div class="screenshots-title">🖼 Скриншоты <span class="comments-count-badge">${shots.length}</span></div>
+         <div class="screenshots-grid">
+           ${shots.map((src, i) => `
+             <div class="screenshot-thumb" data-idx="${i}">
+               <img src="${escapeHtml(src)}" alt="Скриншот ${i + 1}" loading="lazy" onerror="this.parentNode.style.display='none'">
+             </div>
+           `).join('')}
+         </div>
+       </div>`
+    : '';
+
+  // Оценка
+  const ratingBarFilled = Math.round(rating.avg);
+  let ratingBarHtml = '';
+  for (let i = 1; i <= 10; i++) {
+    ratingBarHtml += `<div class="rating-bar-seg ${i <= ratingBarFilled ? 'filled' : ''}"></div>`;
+  }
+  let voteBtnsHtml = '';
+  for (let i = 1; i <= 10; i++) {
+    voteBtnsHtml += `<button data-rating="${i}" class="${rating.my === i ? 'active' : ''}" ${currentUser ? '' : 'disabled'}>${i}</button>`;
+  }
+  const ratingHint = currentUser
+    ? (rating.my ? `Ваша оценка: <strong>${rating.my}</strong> / 10` : 'Поставьте оценку от 1 до 10')
+    : `Чтобы оценить, <a id="ratingLoginLink">войдите</a>`;
+
+  detailsContent.innerHTML = `
+    <div class="torrent-details-head">
+      ${posterHtml}
+      <div class="torrent-details-info">
+        <div class="torrent-details-title">${escapeHtml(t.title)}</div>
+        <div class="torrent-details-meta">
+          <span>${c.label}</span>
+          <span class="dot"></span>
+          <span>${escapeHtml(t.size)}</span>
+          <span class="dot"></span>
+          <span>@${escapeHtml(t.ownerName || 'аноним')}</span>
+          <span class="dot"></span>
+          <span>${t.date || ''}</span>
+        </div>
+        <div class="torrent-details-actions">${torrentBtn}</div>
+      </div>
+    </div>
+
+    <div class="rating-block">
+      <div class="rating-head">
+        <div>
+          <div class="rating-avg ${rating.count ? '' : 'empty'}">${rating.count ? rating.avg.toFixed(1) : '—'}${rating.count ? '<span>/10</span>' : ''}</div>
+          <div class="rating-count">${rating.count ? `${rating.count} ${pluralize(rating.count, ['оценка','оценки','оценок'])}` : 'нет оценок'}</div>
+        </div>
+      </div>
+      <div class="rating-bar">${ratingBarHtml}</div>
+      <div class="rating-vote" id="ratingVote">${voteBtnsHtml}</div>
+      <div class="rating-hint" id="ratingHint">${ratingHint}</div>
+    </div>
+
+    <div class="torrent-details-desc ${t.desc ? '' : 'empty-desc'}">${t.desc ? escapeHtml(t.desc) : 'Описание не указано'}</div>
+
+    ${screenshotsHtml}
+
+    <div class="comments-section">
+      <div class="comments-head">
+        <div class="comments-title">💬 Комментарии <span class="comments-count-badge">${list.length}</span></div>
+      </div>
+      <div class="comments-list">${commentsHtml}</div>
+      ${formHtml}
+    </div>
+  `;
+
+  // Скриншоты → лайтбокс
+  detailsContent.querySelectorAll('.screenshot-thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      const idx = Number(thumb.dataset.idx);
+      openLightbox(shots, idx);
+    });
+  });
+
+  // Оценки
+  document.getElementById('ratingVote').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!currentUser) return;
+      setRating(t.id, Number(btn.dataset.rating));
+      renderDetails(t);
+      render();
+    });
+  });
+  const ratingLoginLink = document.getElementById('ratingLoginLink');
+  if (ratingLoginLink) {
+    ratingLoginLink.addEventListener('click', (e) => { e.preventDefault(); closeDetails(); openAuth('login'); });
+  }
+
+  // Комментарии
+  detailsContent.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = btn.dataset.del;
+      const cm = comments.find(x => String(x.id) === cid);
+      if (!cm) return;
+      const canDel = cm.authorId === currentUser?.id || canModerate();
+      if (!canDel) return;
+      if (!confirm('Удалить этот комментарий?')) return;
+      comments = comments.filter(x => String(x.id) !== cid);
+      saveJSON(COMMENTS_KEY, comments);
+      renderDetails(t);
+      render();
+    });
+  });
+
+  const form = document.getElementById('commentForm');
+  if (form) {
+    const ta = document.getElementById('commentInput');
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const text = ta.value.trim();
+      if (!text) return;
+      comments.push({
+        id: Date.now() + Math.random(),
+        torrentId: t.id,
+        authorId: currentUser.id,
+        authorName: currentUser.name,
+        text: text.slice(0, 500),
+        time: Date.now(),
+      });
+      saveJSON(COMMENTS_KEY, comments);
+      renderDetails(t);
+      render();
+      addNews('comment', `@${currentUser.name} прокомментировал(а) раздачу «${truncate(t.title, 50)}».`);
+      setTimeout(() => { const n = document.getElementById('commentInput'); if (n) n.focus(); }, 30);
+    });
+    setTimeout(() => ta.focus(), 100);
+  }
+
+  const loginLink = document.getElementById('commentLoginLink');
+  if (loginLink) {
+    loginLink.addEventListener('click', (e) => { e.preventDefault(); closeDetails(); openAuth('login'); });
+  }
+}
+
+/* ==========================================================
+   ПАНЕЛЬ АДМИНА / МОДЕРАТОРА
+   ========================================================== */
+const adminOverlay = document.getElementById('adminOverlay');
+const adminContent = document.getElementById('adminContent');
+const adminTabsEl  = document.getElementById('adminTabs');
+const adminTitleEl = document.getElementById('adminTitle');
+const adminSubEl   = document.getElementById('adminSub');
+
+function getAvailableAdminTabs() {
+  const tabs = [
+    { id: 'torrents', label: 'Раздачи' },
+    { id: 'comments', label: 'Комментарии' },
+    { id: 'chat', label: 'Чат' },
+  ];
+  if (isAdmin()) {
+    tabs.splice(1, 0, { id: 'users', label: 'Пользователи' });
+    tabs.push({ id: 'news', label: 'Новости' });
+    tabs.push({ id: 'stats', label: 'Статистика' });
+  }
+  return tabs;
+}
+
+function openAdmin() {
+  if (!canModerate()) return;
+  const tabs = getAvailableAdminTabs();
+  adminTab = tabs[0].id;
+  adminTabsEl.innerHTML = tabs.map(t =>
+    `<button data-tab="${t.id}" class="${t.id === adminTab ? 'active' : ''}">${t.label}</button>`
+  ).join('');
+
+  if (isAdmin()) {
+    adminTitleEl.innerHTML = '<span class="admin-icon">★</span> Панель администратора';
+    adminSubEl.textContent = 'Управление раздачами, пользователями и новостями.';
+  } else {
+    adminTitleEl.innerHTML = '<span class="mod-icon">🛡</span> Панель модератора';
+    adminSubEl.textContent = 'Модерация раздач, комментариев и чата.';
+  }
+
+  renderAdmin();
+  adminOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAdmin() {
+  adminOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('adminClose').addEventListener('click', closeAdmin);
+adminOverlay.addEventListener('click', e => { if (e.target === adminOverlay) closeAdmin(); });
+adminTabsEl.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  adminTab = btn.dataset.tab;
+  adminTabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+  renderAdmin();
+});
+
+function renderAdmin() {
+  if (!canModerate()) { adminContent.innerHTML = '<div class="admin-empty">Нет доступа</div>'; return; }
+  if (adminTab === 'torrents') renderAdminTorrents();
+  else if (adminTab === 'users' && isAdmin()) renderAdminUsers();
+  else if (adminTab === 'comments') renderAdminComments();
+  else if (adminTab === 'chat') renderAdminChat();
+  else if (adminTab === 'news' && isAdmin()) renderAdminNews();
+  else if (adminTab === 'stats' && isAdmin()) renderAdminStats();
+}
+
+function renderAdminTorrents() {
+  if (!torrents.length) { adminContent.innerHTML = '<div class="admin-empty">Раздач пока нет</div>'; return; }
+  const list = [...torrents].sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const admin = isAdmin();
+  adminContent.innerHTML = `<div class="admin-list">${list.map(t => {
+    const c = CATEGORIES[t.cat];
+    const cc = getCommentCount(t.id);
+    const rating = getRatingStats(t.id);
+    const shots = getScreenshotCount(t);
+    const canEdit = admin || t.ownerId === currentUser.id;
+    return `
+      <div class="admin-item">
+        <div class="admin-item-info">
+          <div class="admin-item-title">${escapeHtml(t.title)}</div>
+          <div class="admin-item-sub">
+            <span>${c?.label || '—'}</span>
+            <span class="sep">·</span>
+            <span>${escapeHtml(t.size)}</span>
+            <span class="sep">·</span>
+            <span>★ ${rating.count ? rating.avg.toFixed(1) : '—'}</span>
+            <span class="sep">·</span>
+            <span>@${escapeHtml(t.ownerName || 'аноним')}</span>
+            <span class="sep">·</span>
+            <span>💬 ${cc}</span>
+            ${shots ? `<span class="sep">·</span><span>🖼 ${shots}</span>` : ''}
+          </div>
+        </div>
+        <div class="admin-item-actions">
+          <button class="admin-action-btn" data-act="view" data-id="${t.id}">Открыть</button>
+          ${canEdit ? `<button class="admin-action-btn" data-act="edit" data-id="${t.id}">✎</button>` : ''}
+          <button class="admin-action-btn danger" data-act="del" data-id="${t.id}">×</button>
+        </div>
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  adminContent.querySelectorAll('[data-act="view"]').forEach(btn => {
+    btn.addEventListener('click', () => { closeAdmin(); setTimeout(() => openDetails(Number(btn.dataset.id)), 100); });
+  });
+  adminContent.querySelectorAll('[data-act="edit"]').forEach(btn => {
+    btn.addEventListener('click', () => { closeAdmin(); setTimeout(() => openTorrentModal(Number(btn.dataset.id)), 100); });
+  });
+  adminContent.querySelectorAll('[data-act="del"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      const t = torrents.find(x => x.id === id);
+      if (!t) return;
+      if (!confirm(`Удалить раздачу «${t.title}»?`)) return;
+      torrents = torrents.filter(x => x.id !== id);
+      comments = comments.filter(c => c.torrentId !== id);
+      ratings  = ratings.filter(r => r.torrentId !== id);
+      saveJSON(TORRENTS_KEY, torrents);
+      saveJSON(COMMENTS_KEY, comments);
+      saveJSON(RATINGS_KEY, ratings);
+      render();
+      renderAdminTorrents();
+    });
+  });
+}
+
+function renderAdminUsers() {
+  if (!isAdmin()) { adminContent.innerHTML = '<div class="admin-empty">Только для админа</div>'; return; }
+  if (!users.length) { adminContent.innerHTML = '<div class="admin-empty">Пользователей нет</div>'; return; }
+  const sorted = [...users].sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const adminCount = users.filter(u => u.isAdmin).length;
+
+  adminContent.innerHTML = `<div class="admin-list">${sorted.map(u => {
+    const isMe = u.id === currentUser.id;
+    const isOnlyAdmin = u.isAdmin && adminCount === 1;
+    const torrentCount = torrents.filter(t => t.ownerId === u.id).length;
+    const cmtCount = comments.filter(c => c.authorId === u.id).length;
+    return `
+      <div class="admin-item">
+        <div class="admin-item-info">
+          <div class="admin-item-title">
+            ${escapeHtml(u.name)}
+            ${roleBadge(u)}
+            ${isMe ? '<span style="color:#58a6ff;font-size:11px;">(вы)</span>' : ''}
+          </div>
+          <div class="admin-item-sub">
+            <span>рег. ${formatDate(u.createdAt || u.id)}</span>
+            <span class="sep">·</span>
+            <span>раздач: ${torrentCount}</span>
+            <span class="sep">·</span>
+            <span>комм.: ${cmtCount}</span>
+          </div>
+        </div>
+        <div class="admin-item-actions">
+          ${u.isAdmin
+            ? `<button class="admin-action-btn warn" data-act="demote" data-id="${u.id}" ${isOnlyAdmin ? 'disabled title="Нельзя снять с последнего админа"' : ''}>Снять админа</button>`
+            : `<button class="admin-action-btn warn" data-act="promote" data-id="${u.id}">Админом</button>`}
+          ${u.isModerator
+            ? `<button class="admin-action-btn mod" data-act="unmod" data-id="${u.id}">Снять модера</button>`
+            : `<button class="admin-action-btn mod" data-act="moderate" data-id="${u.id}">Модератором</button>`}
+          <button class="admin-action-btn danger" data-act="del" data-id="${u.id}" ${isMe ? 'disabled title="Нельзя удалить себя"' : ''}>Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  adminContent.querySelectorAll('[data-act="promote"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const u = users.find(x => x.id === Number(btn.dataset.id));
+      if (!u) return;
+      u.isAdmin = true;
+      saveJSON(USERS_KEY, users);
+      if (currentUser?.id === u.id) currentUser = u;
+      renderHeader(); renderAdminUsers();
+    });
+  });
+  adminContent.querySelectorAll('[data-act="demote"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const u = users.find(x => x.id === Number(btn.dataset.id));
+      if (!u) return;
+      if (users.filter(x => x.isAdmin).length <= 1) { alert('Нельзя снять с последнего админа'); return; }
+      if (!confirm(`Снять права админа с ${u.name}?`)) return;
+      u.isAdmin = false;
+      saveJSON(USERS_KEY, users);
+      if (currentUser?.id === u.id) currentUser = u;
+      renderHeader(); renderAdminUsers();
+    });
+  });
+  adminContent.querySelectorAll('[data-act="moderate"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const u = users.find(x => x.id === Number(btn.dataset.id));
+      if (!u) return;
+      u.isModerator = true;
+      saveJSON(USERS_KEY, users);
+      if (currentUser?.id === u.id) currentUser = u;
+      renderHeader(); renderAdminUsers();
+    });
+  });
+  adminContent.querySelectorAll('[data-act="unmod"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const u = users.find(x => x.id === Number(btn.dataset.id));
+      if (!u) return;
+      if (!confirm(`Снять права модератора с ${u.name}?`)) return;
+      u.isModerator = false;
+      saveJSON(USERS_KEY, users);
+      if (currentUser?.id === u.id) currentUser = u;
+      renderHeader(); renderAdminUsers();
+    });
+  });
+  adminContent.querySelectorAll('[data-act="del"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const u = users.find(x => x.id === Number(btn.dataset.id));
+      if (!u) return;
+      if (u.id === currentUser.id) { alert('Нельзя удалить себя'); return; }
+      if (!confirm(`Удалить пользователя ${u.name}? Все его раздачи, комментарии, оценки и сообщения тоже будут удалены.`)) return;
+      const removedTorrentIds = new Set(torrents.filter(t => t.ownerId === u.id).map(t => t.id));
+      users = users.filter(x => x.id !== u.id);
+      torrents = torrents.filter(t => t.ownerId !== u.id);
+      comments = comments.filter(c => c.authorId !== u.id && !removedTorrentIds.has(c.torrentId));
+      ratings  = ratings.filter(r => r.userId !== u.id && !removedTorrentIds.has(r.torrentId));
+      chatMessages = chatMessages.filter(m => m.authorId !== u.id);
+      saveJSON(USERS_KEY, users);
+      saveJSON(TORRENTS_KEY, torrents);
+      saveJSON(COMMENTS_KEY, comments);
+      saveJSON(RATINGS_KEY, ratings);
+      saveJSON(CHAT_KEY, chatMessages);
+      render(); renderAdminUsers();
+    });
+  });
+}
+
+function renderAdminComments() {
+  if (!comments.length) { adminContent.innerHTML = '<div class="admin-empty">Комментариев нет</div>'; return; }
+  const list = [...comments].sort((a,b) => b.time - a.time);
+  adminContent.innerHTML = `<div class="admin-list">${list.map(cm => {
+    const t = torrents.find(x => x.id === cm.torrentId);
+    return `
+      <div class="chat-msg-admin">
+        <div class="chat-msg-admin-body">
+          <div class="chat-msg-admin-head">
+            <span class="chat-msg-admin-author">${escapeHtml(cm.authorName)}</span>
+            <span class="chat-msg-admin-time">${formatChatTime(cm.time)}</span>
+          </div>
+          <div class="chat-msg-admin-text">${escapeHtml(cm.text)}</div>
+          <div class="chat-msg-admin-context">К раздаче: ${t ? escapeHtml(t.title) : '⚠ удалена'}</div>
+        </div>
+        <button class="admin-action-btn danger" data-del="${escapeHtml(String(cm.id))}">×</button>
+      </div>
+    `;
+  }).join('')}</div>`;
+
+  adminContent.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = btn.dataset.del;
+      if (!confirm('Удалить комментарий?')) return;
+      comments = comments.filter(c => String(c.id) !== cid);
+      saveJSON(COMMENTS_KEY, comments);
+      render(); renderAdminComments();
+    });
+  });
+}
+
+function renderAdminChat() {
+  if (!chatMessages.length) { adminContent.innerHTML = '<div class="admin-empty">Сообщений нет</div>'; return; }
+  const list = [...chatMessages].sort((a,b) => b.time - a.time);
+  adminContent.innerHTML = `<div class="admin-list">${list.map(m => `
+    <div class="chat-msg-admin">
+      <div class="chat-msg-admin-body">
+        <div class="chat-msg-admin-head">
+          <span class="chat-msg-admin-author">${escapeHtml(m.author || 'аноним')}</span>
+          <span class="chat-msg-admin-time">${formatChatTime(m.time)}</span>
+        </div>
+        <div class="chat-msg-admin-text">${escapeHtml(m.text)}</div>
+      </div>
+      <button class="admin-action-btn danger" data-act="del" data-id="${escapeHtml(String(m.id))}">×</button>
+    </div>
+  `).join('')}</div>`;
+
+  adminContent.querySelectorAll('[data-act="del"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      chatMessages = chatMessages.filter(m => String(m.id) !== id);
+      saveJSON(CHAT_KEY, chatMessages);
+      renderChat(); renderAdminChat();
+    });
+  });
+}
+
+function renderAdminNews() {
+  if (!isAdmin()) { adminContent.innerHTML = '<div class="admin-empty">Только для админа</div>'; return; }
+  const sorted = [...news].sort((a,b) => b.time - a.time);
+  const listHtml = sorted.length
+    ? sorted.map(n => `
+        <div class="chat-msg-admin">
+          <div class="chat-msg-admin-body">
+            <div class="chat-msg-admin-head">
+              <span class="chat-msg-admin-author">${NEWS_ICONS[n.type] || '•'} ${escapeHtml(n.type)}</span>
+              <span class="chat-msg-admin-time">${formatChatTime(n.time)}</span>
+            </div>
+            <div class="chat-msg-admin-text">${escapeHtml(n.text)}</div>
+          </div>
+          <button class="admin-action-btn danger" data-del="${escapeHtml(String(n.id))}">×</button>
+        </div>
+      `).join('')
+    : '<div class="admin-empty">Новостей пока нет</div>';
+
+  adminContent.innerHTML = `
+    <form class="news-admin-form" id="newsAdminForm">
+      <textarea id="newsAdminInput" placeholder="Текст новости…" maxlength="400"></textarea>
+      <div class="news-admin-row">
+        <button type="submit" class="admin-action-btn warn">📢 Опубликовать новость</button>
+      </div>
+    </form>
+    <div class="admin-list">${listHtml}</div>
+  `;
+
+  document.getElementById('newsAdminForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = document.getElementById('newsAdminInput').value.trim();
+    if (!text) return;
+    addNews('manual', text.slice(0, 400));
+    renderAdminNews();
+  });
+
+  adminContent.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nid = btn.dataset.del;
+      if (!confirm('Удалить новость?')) return;
+      news = news.filter(n => String(n.id) !== nid);
+      saveJSON(NEWS_KEY, news);
+      renderNews(); renderAdminNews();
+    });
+  });
+}
+
+function renderAdminStats() {
+  if (!isAdmin()) { adminContent.innerHTML = '<div class="admin-empty">Только для админа</div>'; return; }
+  const totalSize = torrents.reduce((s, t) => s + sizeToBytes(t.size), 0);
+  const formatBytes = (b) => {
+    if (b < 1024) return b + ' B';
+    if (b < 1024**2) return (b/1024).toFixed(1) + ' KB';
+    if (b < 1024**3) return (b/1024**2).toFixed(1) + ' MB';
+    return (b/1024**3).toFixed(2) + ' GB';
+  };
+  const gamesCount = torrents.filter(t => t.cat === 'games').length;
+  const softCount  = torrents.filter(t => t.cat === 'soft').length;
+  const musicCount = torrents.filter(t => t.cat === 'music').length;
+  const withFile   = torrents.filter(t => t.torrentUrl).length;
+  const withPoster = torrents.filter(t => t.posterUrl).length;
+  const totalShots = torrents.reduce((s, t) => s + getScreenshotCount(t), 0);
+
+  adminContent.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-card-label">Пользователей</div><div class="stat-card-value">${users.length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Админов</div><div class="stat-card-value">${users.filter(u => u.isAdmin).length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Модераторов</div><div class="stat-card-value">${users.filter(u => u.isModerator && !u.isAdmin).length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Раздач</div><div class="stat-card-value">${torrents.length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Игр</div><div class="stat-card-value">${gamesCount}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Программ</div><div class="stat-card-value">${softCount}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Музыки</div><div class="stat-card-value">${musicCount}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Общий размер</div><div class="stat-card-value">${formatBytes(totalSize)}</div></div>
+      <div class="stat-card"><div class="stat-card-label">С .torrent</div><div class="stat-card-value">${withFile}</div></div>
+      <div class="stat-card"><div class="stat-card-label">С постером</div><div class="stat-card-value">${withPoster}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Скриншотов</div><div class="stat-card-value">${totalShots}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Оценок</div><div class="stat-card-value">${ratings.length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Комментариев</div><div class="stat-card-value">${comments.length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Сообщений</div><div class="stat-card-value">${chatMessages.length}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Новостей</div><div class="stat-card-value">${news.length}</div></div>
+    </div>
+  `;
+}
+
+/* ==========================================================
+   ЧАТ
+   ========================================================== */
+const chatFab      = document.getElementById('chatFab');
+const chatPanel    = document.getElementById('chatPanel');
+const chatMessagesEl = document.getElementById('chatMessages');
+const chatEmpty    = document.getElementById('chatEmpty');
+const chatForm     = document.getElementById('chatForm');
+const chatInput    = document.getElementById('chatInput');
+const chatLoginHint = document.getElementById('chatLoginHint');
+
+function renderChat() {
+  if (!chatMessages.length) {
+    chatMessagesEl.innerHTML = '';
+    chatEmpty.style.display = '';
+    return;
+  }
+  chatEmpty.style.display = 'none';
+  const myId = currentUser?.id;
+  chatMessagesEl.innerHTML = chatMessages.map(m => {
+    const own = m.authorId === myId;
+    const canDel = own || canModerate();
+    const authorUser = users.find(u => u.id === m.authorId);
+    const acls = authorUser ? avatarClass(authorUser) : '';
+    return `
+      <div class="chat-msg ${own ? 'own' : ''}">
+        ${own ? '' : `<div class="chat-avatar ${acls}">${escapeHtml((m.author || '?')[0].toUpperCase())}</div>`}
+        <div class="chat-bubble">
+          ${own ? '' : `<div class="chat-author">${escapeHtml(m.author)}</div>`}
+          <div class="chat-text">${escapeHtml(m.text)}</div>
+          <div class="chat-time">${formatChatTime(m.time)}</div>
+          ${canDel ? `<button class="chat-del" data-del="${escapeHtml(String(m.id))}" title="Удалить">×</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+  chatMessagesEl.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      const m = chatMessages.find(x => String(x.id) === id);
+      if (!m) return;
+      if (m.authorId !== currentUser?.id && !canModerate()) return;
+      if (!confirm('Удалить сообщение?')) return;
+      chatMessages = chatMessages.filter(x => String(x.id) !== id);
+      saveJSON(CHAT_KEY, chatMessages);
+      renderChat(); updateChatBadge();
+    });
+  });
+}
+
+function updateChatBadge() {
+  if (chatOpen) { chatFab.classList.remove('has-new'); return; }
+  const hasNew = chatMessages.some(m => m.time > lastReadAt);
+  chatFab.classList.toggle('has-new', hasNew);
+}
+
+function setChatOpen(open) {
+  chatOpen = open;
+  chatPanel.classList.toggle('open', open);
+  if (open) {
+    lastReadAt = Date.now();
+    saveJSON(CHAT_LASTREAD_KEY, lastReadAt);
+    chatFab.classList.remove('has-new');
+    renderChat();
+    if (currentUser) setTimeout(() => chatInput.focus(), 300);
+  }
+  updateChatFormState();
+}
+
+function updateChatFormState() {
+  const disabled = !currentUser;
+  chatInput.disabled = disabled;
+  chatForm.querySelector('button').disabled = disabled;
+  chatLoginHint.style.display = disabled ? '' : 'none';
+}
+
+chatFab.addEventListener('click', () => setChatOpen(true));
+document.getElementById('chatClose').addEventListener('click', () => setChatOpen(false));
+document.getElementById('chatLoginLink').addEventListener('click', (e) => {
+  e.preventDefault(); openAuth('login');
+});
+
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!currentUser) { setChatOpen(false); openAuth('login'); return; }
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatMessages.push({
+    id: Date.now() + Math.random(),
+    authorId: currentUser.id,
+    author: currentUser.name,
+    text: text.slice(0, 500),
+    time: Date.now(),
+  });
+  if (chatMessages.length > 500) chatMessages = chatMessages.slice(-500);
+  saveJSON(CHAT_KEY, chatMessages);
+  chatInput.value = '';
+  renderChat(); updateChatBadge();
+});
+
+/* ==========================================================
+   ESC + КЛАВИАТУРА
+   ========================================================== */
+document.addEventListener('keydown', e => {
+  if (lightboxEl.classList.contains('open')) {
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key === 'ArrowLeft')  { lightboxStep(-1); return; }
+    if (e.key === 'ArrowRight') { lightboxStep(1);  return; }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (authOverlay.classList.contains('open')) closeAuth();
+    else if (torrentOverlay.classList.contains('open')) closeTorrentModal();
+    else if (adminOverlay.classList.contains('open')) closeAdmin();
+    else if (detailsOverlay.classList.contains('open')) closeDetails();
+    else if (chatOpen) setChatOpen(false);
+  } else if (e.key === '/' && !e.target.matches('input, textarea, select')) {
+    // Быстрый фокус на поиск по "/"
+    const target = headerSearchInput && headerSearchInput.offsetParent !== null
+      ? headerSearchInput : mainSearchInput;
+    if (target) { e.preventDefault(); target.focus(); }
+  }
+});
+
+/* ==========================================================
+   СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ
+   ========================================================== */
+window.addEventListener('storage', (e) => {
+  if (e.key === CHAT_KEY) {
+    chatMessages = loadJSON(CHAT_KEY, []);
+    renderChat(); updateChatBadge();
+  } else if (e.key === TORRENTS_KEY) {
+    torrents = loadJSON(TORRENTS_KEY, []);
+    render();
+    if (openedTorrentId) {
+      const t = torrents.find(x => x.id === openedTorrentId);
+      if (t) renderDetails(t); else closeDetails();
+    }
+  } else if (e.key === USERS_KEY) {
+    users = loadJSON(USERS_KEY, []);
+    if (currentUser) currentUser = users.find(u => u.id === currentUser.id) || null;
+    renderHeader(); render();
+  } else if (e.key === COMMENTS_KEY) {
+    comments = loadJSON(COMMENTS_KEY, []);
+    render();
+    if (openedTorrentId) {
+      const t = torrents.find(x => x.id === openedTorrentId);
+      if (t) renderDetails(t);
+    }
+  } else if (e.key === NEWS_KEY) {
+    news = loadJSON(NEWS_KEY, []);
+    renderNews();
+  } else if (e.key === RATINGS_KEY) {
+    ratings = loadJSON(RATINGS_KEY, []);
+    render();
+    if (openedTorrentId) {
+      const t = torrents.find(x => x.id === openedTorrentId);
+      if (t) renderDetails(t);
+    }
+  }
+});
+
+/* ==========================================================
+   СТАРТ
+   ========================================================== */
+renderHeader();
+renderNews();
+render();
+renderChat();
+updateChatBadge();
+updateChatFormState();
+</script>
+
+</body>
+</html>
